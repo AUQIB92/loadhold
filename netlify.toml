@@ -1,0 +1,54 @@
+# Netlify deployment for the Loadhold product site.
+#
+# The repo root is the macOS app. The site is the Next.js app in web/,
+# exported to plain HTML (no Node runtime, no server functions).
+
+[build]
+  base = "web"
+  command = "npm run build:static"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+  NEXT_PUBLIC_SITE_URL = "https://loadhold.arwaalabs.com"
+  # The export is static; do not attach the Next.js server runtime.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# Canonical host: send www and the short domain to the subdomain.
+[[redirects]]
+  from = "https://www.loadhold.arwaalabs.com/*"
+  to = "https://loadhold.arwaalabs.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://loadhold.app/*"
+  to = "https://loadhold.arwaalabs.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.loadhold.app/*"
+  to = "https://loadhold.arwaalabs.com/:splat"
+  status = 301
+  force = true
+
+# Hashed build chunks never change in place.
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

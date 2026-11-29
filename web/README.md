@@ -57,6 +57,34 @@ Target: **https://loadhold.arwaalabs.com**
 
 The domain and email are the only ArwaaLabs-specific settings. The site is portable to any host.
 
+## Deploy to Netlify
+
+`netlify.toml` at the **repo root** (`Loadhold/netlify.toml`) already holds the
+Netlify settings, because the repo root is the macOS app and the site is this
+subdirectory:
+
+```toml
+[build]
+  base = "web"
+  command = "npm run build:static"
+  publish = "out"
+```
+
+1. Netlify → **Add new site → Import an existing project** → pick the GitHub repo.
+2. Leave the build settings empty (the file supplies them) or mirror them in
+   the UI: base `web`, command `npm run build:static`, publish `out`.
+3. Add the domain `loadhold.arwaalabs.com` and point its DNS at Netlify.
+4. Deploy.
+
+`next.config.ts` also treats `NETLIFY=true` as a static export, so the build
+publishes plain HTML from `web/out/` and no Node runtime is required. If a
+deploy shows Netlify's "Page not found", the base or publish directory is
+wrong — check that the deploy log publishes `out` and that `out/index.html`
+exists.
+
+**Manual drag-and-drop:** run `npm run build:static` and drag the **contents**
+of `web/out/` (not the repo, not the `out` folder itself) into Netlify Drop.
+
 ## Pricing ladder
 
 The offer is:
