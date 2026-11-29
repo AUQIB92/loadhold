@@ -5,6 +5,25 @@ FontLoader.register()
 
 let args = CommandLine.arguments
 
+if args.count > 1, args[1] == "run" {
+    Shield.run(Array(args.dropFirst(2)))
+}
+
+if args.contains("--hook-guard") {
+    Shield.hook()
+}
+
+if args.contains("--hook-snippet") {
+    Shield.hookSnippet()
+    exit(0)
+}
+
+if let index = args.firstIndex(of: "--verify-receipt"), index + 1 < args.count {
+    let result = Shield.verify(url: URL(fileURLWithPath: args[index + 1]))
+    print(result.ok ? "VALID \(result.reason)" : "INVALID \(result.reason)")
+    exit(result.ok ? 0 : 1)
+}
+
 if args.contains("--render") {
     MainActor.assumeIsolated { Renderer.run() }
     exit(0)
@@ -31,7 +50,186 @@ if args.contains("--render-live") {
     exit(0)
 }
 
-if let askIndex = args.firstIndex(of: "--ask"), askIndex + 1 < args.count {
+if let auditIndex = args.firstIndex(of: "--audit-writes"), auditIndex + 1 < args.count {
+    let workspace = args[auditIndex + 1]
+    var minutes = 60.0
+    if let index = args.firstIndex(of: "--minutes"), index + 1 < args.count {
+        minutes = Double(args[index + 1]) ?? 60
+    }
+    let events = Shield.outsideWrites(workspace: workspace, minutes: minutes)
+    print("OUTSIDE-WRITES \(events.count) in the last \(Int(minutes))m · workspace \(workspace)")
+    for event in events.prefix(30) {
+        print("  \(event.modified.formatted(date: .omitted, time: .shortened)) · \(Fmt.bytesShort(event.bytes)) · \(event.path)")
+    }
+    if events.count > 30 { print("  … \(events.count - 30) more") }
+    exit(0)
+}
+
+if args.contains("--exposure") {
+    let semaphore = DispatchSemaphore(value: 0)
+    Task {
+        let sampler = SystemSampler()
+        _ = await sampler.sample()
+        let s = await sampler.sample()
+        let report = s.exposure
+        print("EXPOSURE \(report.score)/100 · \(report.grade)")
+        print("CREDENTIALS \(report.credentialCount) readable · MCP \(report.mcpServers.count) · LEAKS \(report.leakCount) · UNSIGNED \(report.unsignedAgents) · PUBLIC PORTS \(report.exposedPorts)")
+        if !report.mcpServers.isEmpty {
+            print("SERVERS \(report.mcpServers.joined(separator: ", "))")
+        }
+        for finding in report.findings {
+            print("  [\(finding.level.label.uppercased())] \(finding.title) — \(finding.detail)")
+        }
+        if report.findings.isEmpty { print("  no exposure findings") }
+        print("HINT `Loadhold run --workspace . -- claude` runs an agent inside a deny-by-default profile.")
+        semaphore.signal()
+    }
+    semaphore.wait()
+    exit(0)
+}
+
+if args.contains("--security-receipt") {
+    let semaphore = DispatchSemaphore(value: 0)
+    Task {
+        let sampler = SystemSampler()
+        _ = await sampler.sample()
+        let s = await sampler.sample()
+        let payload = Shield.receiptPayload(exposure: s.exposure, agents: s.agentHealth)
+        guard let receipt = Shield.sign(payload) else {
+            print("RECEIPT FAILED could not sign")
+            semaphore.signal()
+            return
+        }
+        let text = Shield.receiptJSON(
+            payload: receipt.payload,
+            signature: receipt.signature,
+            publicKey: receipt.publicKey
+        )
+        if let index = args.firstIndex(of: "--out"), index + 1 < args.count {
+            let url = URL(fileURLWithPath: args[index + 1])
+            try? text.data(using: .utf8)?.write(to: url)
+            print("WROTE \(url.path)")
+        } else {
+            print(text)
+        }
+        semaphore.signal()
+    }
+    semaphore.wait()
+    exit(0)
+}
+
+if args.contains("--mcp") {
+    MCPServer.run()
+}
+
+if args.contains("--status") {
+    let semaphore = DispatchSemaphore(value: 0)
+    Task {
+        let sampler = SystemSampler()
+        let s = await sampler.sample()
+        let health = HealthEngine.evaluate(s, history: [])
+        print("SCORE \(health.score)/100 · \(health.verdict)")
+        for finding in health.findings.prefix(3) {
+            let level: String
+            switch finding.severity {
+            case .critical: level = "CRITICAL"
+            case .warning: level = "WARN"
+            case .info: level = "INFO"
+            case .good: level = "OK"
+            }
+            print("  \(level) \(finding.title) · \(finding.detail)")
+        }
+        print("CPU \(Fmt.percent(s.cpu.total, decimals: 1)) · MEM \(Fmt.memCompact(s.memory.used)) of \(Fmt.memCompact(s.memory.total)) · SWAP \(Fmt.memCompact(s.memory.swapUsed)) · \(s.memory.pressure.rawValue)")
+        print("AGENTS \(s.agentHealth.count) · PROJECTS \(s.projects.count) · PORTS \(s.ports.count)")
+        print("TOKENS \(Fmt.compactCount(s.tokenTotals.tokens.total)) · \(Fmt.money(s.tokenTotals.cost)) today · 5h \(Fmt.compactCount(s.quota.fiveHour.usedTokens)) · week \(Fmt.compactCount(s.quota.weekly.usedTokens))")
+        print("SELF \(Fmt.percent(s.selfUsage.cpu, decimals: 1)) · \(Fmt.bytesShort(s.selfUsage.memory))")
+        semaphore.signal()
+    }
+    semaphore.wait()
+    exit(0)
+}
+
+if args.contains("--projects") {
+    let semaphore = DispatchSemaphore(value: 0)
+    Task {
+        let sampler = SystemSampler()
+        _ = await sampler.sample()
+        let s = await sampler.sample()
+        let rows = s.projects.sorted { $0.cost > $1.cost }
+        if rows.isEmpty {
+            print("no project roots with agent or dev-server activity")
+        }
+        for p in rows {
+            print("\(p.name) · \(p.processCount) proc · \(p.agentCount) agents · \(Fmt.memCompact(p.memory)) · \(Fmt.percent(p.cpu, decimals: 1)) · \(String(format: "$%.4f", p.cost)) · \(String(format: "%.1fWh", p.energyWh)) · \(Int(p.idleSeconds / 60))m idle · ports \(p.ports.map(\.port))")
+        }
+        semaphore.signal()
+    }
+    semaphore.wait()
+    exit(0)
+}
+
+if args.contains("--junk") || args.contains("--junk-clean") {
+    let auditor = JunkAuditor()
+    let groups = auditor.scan()
+    if args.contains("--junk-clean") {
+        let result = auditor.trash(groups)
+        for path in result.moved { print("TRASHED \(path)") }
+        for error in result.errors { print("ERROR \(error)") }
+        print("FREED \(Fmt.memCompact(result.bytes)) · \(result.moved.count) folder(s)")
+        if result.moved.isEmpty && result.errors.isEmpty {
+            print("Nothing was old enough to move; folders touched in the last 2 hours stay.")
+        }
+        exit(0)
+    }
+    let total = groups.reduce(UInt64(0)) { $0 + $1.bytes }
+    print("JUNK \(Fmt.memCompact(total)) · \(groups.count) folder(s)")
+    for group in groups {
+        let age = group.age < 3600 ? "\(Int(group.age / 60))m" : group.age < 86_400 ? "\(Int(group.age / 3600))h" : "\(Int(group.age / 86_400))d"
+        print("  \(group.label) · \(group.name) · \(Fmt.memCompact(group.bytes)) · \(group.files) files · newest \(age) ago · \(group.isSafe ? "safe" : "in use?")")
+    }
+    print("Preview only. Run with --junk-clean to move the safe folders to the Trash.")
+    exit(0)
+}
+
+if args.contains("--team") || args.contains("--team-csv") {
+    let semaphore = DispatchSemaphore(value: 0)
+    Task {
+        let sampler = SystemSampler()
+        _ = await sampler.sample()
+        let s = await sampler.sample()
+        let export = TeamLedger.export(snapshot: s, machine: LicenseManager.machineID)
+        let text = args.contains("--team-csv") ? TeamLedger.csv(export) : TeamLedger.json(export)
+        if let index = args.firstIndex(of: "--out"), index + 1 < args.count {
+            let url = URL(fileURLWithPath: args[index + 1])
+            try? text.data(using: .utf8)?.write(to: url)
+            print("WROTE \(url.path)")
+        } else {
+            print(text)
+        }
+        semaphore.signal()
+    }
+    semaphore.wait()
+    exit(0)
+}
+
+if let mergeIndex = args.firstIndex(of: "--team-merge") {
+    let files = args.dropFirst(mergeIndex + 1)
+        .filter { !$0.hasPrefix("--") }
+        .map { URL(fileURLWithPath: $0) }
+    guard !files.isEmpty else {
+        print("usage: Loadhold --team-merge one.json two.json [--csv]")
+        exit(1)
+    }
+    let merged = TeamLedger.merge(files)
+    let csv = args.contains("--csv")
+    print(csv ? TeamLedger.csv(merged.export) : TeamLedger.json(merged.export))
+    if !merged.skipped.isEmpty {
+        FileHandle.standardError.write(Data("skipped: \(merged.skipped.joined(separator: ", "))\n".utf8))
+    }
+    exit(0)
+}
+
+if args.contains("--ask"), let askIndex = args.firstIndex(of: "--ask"), askIndex + 1 < args.count {
     let question = args[askIndex + 1]
     let semaphore = DispatchSemaphore(value: 0)
     Task {

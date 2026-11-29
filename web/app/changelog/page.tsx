@@ -19,6 +19,23 @@ type Entry = {
 
 const entries: Entry[] = [
   {
+    version: "1.1 · in the repository",
+    date: "November 2026",
+    title: "Replay, exact quota windows and the Shield",
+    items: [
+      "Rolling 5-hour and weekly quota windows are now computed from the CLIs' own per-turn timestamps, stored locally for 35 days. The old sampled pacer remains as the first-run fallback.",
+      "The timeline keeps a 30-day view: raw 2-second readings for short spans, hourly SQLite rollups for day, week and month. Nothing is uploaded.",
+      "Token parsing is keyed by file size and modification time, so unchanged transcripts are skipped and only the file an agent is writing is read again.",
+      "Gemini CLI sessions join Claude, Codex and OpenCode in the token ledger (best effort; unrecognised rows are skipped, never guessed). A seven-day spend chart shows the days the Mac actually saw.",
+      "Wrap-up nudge: when local burn projects the daily budget running out within the hour, the score says so and links to the ledger.",
+      "`loadhold` status commands: `--status`, `--projects`, `--exposure`, `--junk`, `--team`, plus a stdio MCP server (`--mcp`) with status, agents, projects, budget, tokens, junk, pause and resume tools.",
+      "Agent scratch-folder audit: size, age and writer per folder, preview first, then move to the Trash. A folder touched in the last two hours is never eligible.",
+      "Exposure score: agent config posture, readable credentials (counted, never opened), MCP inventory, unsigned binaries, exposed agent ports and a local transcript leak scan.",
+      "Loadhold Shield: `run` starts a command inside a deny-by-default Seatbelt profile (writes only under the workspace and /tmp, network off by default, credential paths denied), a fail-closed Claude Code hook guard, an outside-project write report, and an Ed25519-signed security receipt.",
+      "Team ledger: export per-machine JSON or CSV and merge files locally. No account, no cloud.",
+    ],
+  },
+  {
     version: "1.0.0",
     date: "29 November 2026",
     title: "First public build",

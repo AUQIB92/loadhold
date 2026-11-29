@@ -13,7 +13,7 @@ struct TimelineDetailView: View {
     private var cutoff: Date { Date().addingTimeInterval(-state.range.seconds) }
 
     private var points: [HistoryPoint] {
-        model.history.filter { $0.t >= cutoff }
+        model.history(for: state.range)
     }
 
     private var selected: HistoryPoint? {
@@ -31,8 +31,8 @@ struct TimelineDetailView: View {
             HStack(alignment: .top, spacing: 12) {
                 DetailCard(title: "Replay", symbol: "clock.arrow.circlepath", tint: palette.memory, trailing: "\(points.count) readings") {
                     HStack(spacing: 8) {
-                        LoadholdSegmented(options: [(HistoryRange.hour, "1h"), (.day, "24h"), (.week, "7d")], selection: $state.range)
-                            .frame(width: 170)
+                        LoadholdSegmented(options: [(HistoryRange.hour, "1h"), (.day, "24h"), (.week, "7d"), (.month, "30d")], selection: $state.range)
+                            .frame(width: 224)
                         Spacer()
                         Text(rangeLabel).font(.system(size: 9)).foregroundStyle(.tertiary)
                     }
@@ -121,6 +121,7 @@ struct TimelineDetailView: View {
         case .hour: "last hour"
         case .day: "last 24 hours"
         case .week: "last 7 days"
+        case .month: "last 30 days · hourly rollups"
         }
     }
 

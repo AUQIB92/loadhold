@@ -225,7 +225,7 @@ final class LicenseManager: ObservableObject {
         defaults.removeObject(forKey: licenseKey)
     }
 
-    static var machineID: String {
+    nonisolated static var machineID: String {
         let uuid = Sysctl.string("kern.uuid") ?? ProcessInfo.processInfo.hostName
         let model = Sysctl.string("hw.model") ?? "Mac"
         let digest = SHA256.hash(data: Data("\(uuid)|\(model)".utf8))

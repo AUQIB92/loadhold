@@ -43,11 +43,16 @@ final class AppModel: ObservableObject {
     @Published var cacheAlertsAvoided = 0
     @Published var chargebackRange: ChargebackRange = .week
     @Published var licenseOpen = false
+    @Published var junkGroups: [JunkGroup] = []
+    @Published var junkScanning = false
+    @Published var junkMessage: String?
+    @Published var junkConfirm = false
 
     let settings = AppSettings.shared
     let license = LicenseManager.shared
     private let sampler = SystemSampler()
     private let store = HistoryStore()
+    private let rollups = ReplayRollupStore()
     private let eventLog = EventLog()
     private var task: Task<Void, Never>?
     private var saveTick = 0
@@ -66,6 +71,7 @@ final class AppModel: ObservableObject {
 
     init() {
         history = store.points
+        rollups.ingest(store.points)
         snapshot = MetricSnapshot()
         events = eventLog.events
         reclaimRecords = Self.loadReclaims()
@@ -104,12 +110,70 @@ final class AppModel: ObservableObject {
         isSampling = false
     }
 
+    /// Raw readings for short spans; hourly rollups for day/week/month. The
+    /// ring buffer holds ~16 hours, so longer spans come from `replay.sqlite`.
+    func history(for range: HistoryRange) -> [HistoryPoint] {
+        let cutoff = Date().addingTimeInterval(-range.seconds)
+        if range.seconds <= 6 * 3600 {
+            return store.points.filter { $0.t >= cutoff }
+        }
+        let rolled = rollups.series(since: cutoff)
+        guard !rolled.isEmpty else {
+            return store.points.filter { $0.t >= cutoff }
+        }
+        // Append the live part of the current hour so "now" is on the chart.
+        let last = rolled.last?.t ?? cutoff
+        let live = store.points.filter { $0.t > last }
+        return rolled + live
+    }
+
+    // MARK: - Scratch-folder audit
+
+    func scanJunk() {
+        guard !junkScanning else { return }
+        junkScanning = true
+        junkMessage = nil
+        Task.detached(priority: .utility) {
+            let found = JunkAuditor().scan()
+            await MainActor.run { [weak self] in
+                self?.junkGroups = found
+                self?.junkScanning = false
+            }
+        }
+    }
+
+    func trashJunk() {
+        guard junkGroups.contains(where: \.isSafe) else { return }
+        junkConfirm = true
+    }
+
+    func confirmTrashJunk() {
+        junkConfirm = false
+        let targets = junkGroups.filter(\.isSafe)
+        guard !targets.isEmpty else { return }
+        junkScanning = true
+        Task.detached(priority: .userInitiated) {
+            let result = JunkAuditor().trash(targets)
+            let freed = Fmt.memCompact(result.bytes)
+            let error = result.errors.first
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.junkGroups.removeAll { result.moved.contains($0.path) }
+                self.junkMessage = error.map {
+                    "Moved \(result.moved.count) · \(freed) · \($0)"
+                } ?? "Moved \(result.moved.count) folder\(result.moved.count == 1 ? "" : "s") to the Trash · \(freed) freed"
+                self.junkScanning = false
+            }
+        }
+    }
+
     private func apply(_ value: MetricSnapshot) {
         // Keep the first real values visible immediately and then animate updates.
         snapshot = value
         didLoad = true
         store.append(value)
         history = store.points
+        rollups.ingest(store.points, now: value.timestamp)
         let report = HealthEngine.evaluate(value, history: history)
         health = report
         _ = eventLog.ingest(value, score: report.score)

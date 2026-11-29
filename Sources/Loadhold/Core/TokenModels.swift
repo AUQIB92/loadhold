@@ -5,7 +5,7 @@ import Foundation
 /// The four token classes the CLIs bill differently. Never collapse them into
 /// one number: a cache read is roughly a tenth of fresh input, and output is
 /// several times more expensive than either.
-struct TokenCounts: Sendable, Equatable, Hashable {
+struct TokenCounts: Sendable, Equatable, Hashable, Codable {
     var input: Int = 0
     var output: Int = 0
     var cacheRead: Int = 0
@@ -34,9 +34,31 @@ struct TokenCounts: Sendable, Equatable, Hashable {
     }
 }
 
+// MARK: - Per-turn usage points
+
+/// One assistant turn as written by the CLI itself: a timestamp, the token
+/// classes for that turn, and the cheapest local price we can derive. This is
+/// the only honest way to build a rolling 5-hour or weekly window; session
+/// totals cannot be sliced back into time.
+struct TokenUsagePoint: Sendable, Equatable, Identifiable, Codable {
+    var date: Date
+    var tokens: TokenCounts
+    var cost: Double
+    var agent: String
+    var sessionID: String
+    var model: String?
+
+    var id: String {
+        let millis = Int(date.timeIntervalSince1970 * 1000)
+        return "\(agent)|\(sessionID)|\(millis)|\(tokens.total)"
+    }
+
+    var tokenTotal: Int { tokens.total }
+}
+
 // MARK: - Session ledger
 
-struct TokenModelUsage: Sendable, Equatable, Identifiable {
+struct TokenModelUsage: Sendable, Equatable, Identifiable, Codable {
     var name: String
     var tokens: TokenCounts
     var cost: Double?
@@ -44,7 +66,7 @@ struct TokenModelUsage: Sendable, Equatable, Identifiable {
     var id: String { name }
 }
 
-struct TokenSession: Identifiable, Sendable, Equatable {
+struct TokenSession: Identifiable, Sendable, Equatable, Codable {
     var id: String
     var agent: String
     var project: String?

@@ -16,6 +16,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const MAX_FILES: usize = 120;
 const MAX_BYTES: u64 = 220 * 1024 * 1024;
+const MAX_POINTS: usize = 20_000;
 const MAX_AGE_SECS: u64 = 36 * 3600;
 
 #[derive(Default, Clone)]
@@ -119,6 +120,7 @@ fn main() {
     files.truncate(MAX_FILES);
 
     let mut sessions: BTreeMap<String, Acc> = BTreeMap::new();
+    let mut points: Vec<Value> = Vec::new();
     let mut bytes = 0u64;
 
     for (path, agent) in &files {
@@ -130,11 +132,16 @@ fn main() {
             continue;
         }
         bytes += size;
-        scan_file(path, agent, &args, &mut sessions);
+        scan_file(path, agent, &args, &mut sessions, &mut points);
+    }
+
+    points.sort_by_key(|p| p.get("t").and_then(Value::as_i64).unwrap_or(0));
+    if points.len() > MAX_POINTS {
+        points.drain(0..points.len() - MAX_POINTS);
     }
 
     let elapsed = start.elapsed().unwrap_or(Duration::ZERO).as_millis();
-    println!("{}", render(&sessions, &args, files.len(), bytes, elapsed));
+    println!("{}", render(&sessions, &points, &args, files.len(), bytes, elapsed));
 }
 
 // MARK: - Arguments
@@ -254,7 +261,13 @@ fn walk(
 
 // MARK: - Scanning
 
-fn scan_file(path: &Path, agent: &str, args: &Args, sessions: &mut BTreeMap<String, Acc>) {
+fn scan_file(
+    path: &Path,
+    agent: &str,
+    args: &Args,
+    sessions: &mut BTreeMap<String, Acc>,
+    points: &mut Vec<Value>,
+) {
     let Ok(file) = File::open(path) else {
         return;
     };
@@ -278,10 +291,10 @@ fn scan_file(path: &Path, agent: &str, args: &Args, sessions: &mut BTreeMap<Stri
         };
         match agent {
             "claude" => {
-                claude_line(&value, &stem, args, sessions, &mut seen, &mut current);
+                claude_line(&value, &stem, args, sessions, &mut seen, &mut current, points);
             }
             "codex" => {
-                codex_line(&value, &mut codex_id, args, sessions, &mut seen);
+                codex_line(&value, &mut codex_id, args, sessions, &mut seen, points);
             }
             _ => {}
         }
@@ -295,6 +308,7 @@ fn claude_line(
     sessions: &mut BTreeMap<String, Acc>,
     seen: &mut HashSet<String>,
     current: &mut Option<String>,
+    points: &mut Vec<Value>,
 ) {
     let session_id = value
         .get("sessionId")
@@ -392,6 +406,19 @@ fn claude_line(
                 entry.total_cost += cost;
                 entry.cost_known = true;
             }
+            if ms > 0 && delta.total() > 0 {
+                points.push(json!({
+                    "t": ms,
+                    "agent": "claude",
+                    "session": session_id,
+                    "model": model,
+                    "input": delta.input,
+                    "output": delta.output,
+                    "cache_read": delta.cache_read,
+                    "cache_write": delta.cache_write,
+                    "cost_usd": cost,
+                }));
+            }
         }
         "cost-state" => {
             // Claude Code writes an authoritative cumulative total. Use it for
@@ -430,6 +457,7 @@ fn codex_line(
     args: &Args,
     sessions: &mut BTreeMap<String, Acc>,
     seen: &mut HashSet<String>,
+    points: &mut Vec<Value>,
 ) {
     let kind = value.get("type").and_then(Value::as_str).unwrap_or("");
     let payload = value.get("payload").unwrap_or(&Value::Null);
@@ -445,7 +473,7 @@ fn codex_line(
     let key = format!("codex:{}", session_id);
     let entry = sessions
         .entry(key)
-        .or_insert_with(|| Acc::new(session_id, "codex"));
+        .or_insert_with(|| Acc::new(session_id.clone(), "codex"));
     entry.touch(ms);
 
     if kind == "session_meta" {
@@ -505,12 +533,26 @@ fn codex_line(
 
     entry.tokens.add(&delta);
     entry.add_model(&model, &delta, None);
+    if ms > 0 && delta.total() > 0 {
+        points.push(json!({
+            "t": ms,
+            "agent": "codex",
+            "session": session_id,
+            "model": model,
+            "input": delta.input,
+            "output": delta.output,
+            "cache_read": delta.cache_read,
+            "cache_write": delta.cache_write,
+            "cost_usd": Value::Null,
+        }));
+    }
 }
 
 // MARK: - Output
 
 fn render(
     sessions: &BTreeMap<String, Acc>,
+    points: &[Value],
     args: &Args,
     files: usize,
     bytes: u64,
@@ -601,6 +643,7 @@ fn render(
         },
         "agents": agents_json,
         "sessions": rows,
+        "points": points,
     })
 }
 

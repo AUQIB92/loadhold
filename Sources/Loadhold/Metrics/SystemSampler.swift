@@ -14,14 +14,17 @@ actor SystemSampler {
     private let portsReader = PortsReader()
     private let agentsReader = AgentsReader()
     private let tokenReader = TokenReader()
+    private let tokenUsage = TokenUsageStore()
     private let cacheGuard = CacheGuardReader()
     private let orphanDetector = OrphanDetector()
     private let quotaPacer = QuotaPacer()
     private let chargeback = ChargebackStore()
     private let watchdog = AgentWatchdog()
     private let ledger = ProjectLedger()
+    private let securityAuditor = SecurityAuditor()
     private let selfReader = SelfReader()
     private var lastSample: Date?
+    private var exposureCache: (date: Date, report: ExposureReport)?
 
     private var hardware: HardwareInfo?
     private var cpuAverage: [Double] = []
@@ -121,9 +124,26 @@ actor SystemSampler {
         )
         snapshot.selfUsage = selfReader.read()
 
+        // The exposure audit reads config files, checks signatures and scans
+        // transcripts, so it runs at most every five minutes.
+        if let cache = exposureCache, started.timeIntervalSince(cache.date) < 300 {
+            snapshot.exposure = cache.report
+        } else {
+            let report = securityAuditor.audit(
+                agents: snapshot.agents,
+                ports: snapshot.ports,
+                processes: snapshot.processes,
+                now: started
+            )
+            exposureCache = (started, report)
+            snapshot.exposure = report
+        }
+
         let tokenLedger = tokenReader.ledger(now: started)
+        tokenUsage.merge(tokenLedger.points, now: started)
         snapshot.tokenSessions = tokenLedger.sessions
         snapshot.tokenTotals = tokenLedger.totals
+        snapshot.tokenDays = tokenUsage.dailyTotals(days: 7, now: started)
         attachProjectTokens(to: &snapshot)
         attachTokens(to: &snapshot, now: started)
         let fallbackTTL = max(1, UserDefaults.standard.object(forKey: "cacheFallbackTTLMinutes") as? Double ?? 5) * 60
@@ -135,7 +155,11 @@ actor SystemSampler {
             ports: snapshot.ports,
             now: started
         )
-        snapshot.quota = quotaPacer.evaluate(snapshot: snapshot, now: started)
+        snapshot.quota = quotaPacer.evaluate(
+            snapshot: snapshot,
+            points: tokenUsage.series(since: started.addingTimeInterval(-8 * 86_400)),
+            now: started
+        )
         snapshot.chargebackDays = chargeback.ingest(snapshot: snapshot, now: started)
 
         let now = Date()

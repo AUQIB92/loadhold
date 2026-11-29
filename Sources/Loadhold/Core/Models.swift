@@ -466,10 +466,13 @@ struct MetricSnapshot: Sendable, Equatable {
     var agentUsage: [AgentUsage] = []
     var tokenSessions: [TokenSession] = []
     var tokenTotals = TokenTotals()
+    var tokenDays: [TokenDayTotal] = []
+    var tokenPointCoverage: TimeInterval = 0
     var cacheSessions: [CacheGuardSession] = []
     var orphanGroups: [OrphanGroup] = []
     var quota = QuotaPacerState()
     var chargebackDays: [ChargebackDay] = []
+    var exposure = ExposureReport()
     var alerts: [AlertNotice] = []
 }
 
@@ -489,10 +492,15 @@ struct HistoryPoint: Codable, Identifiable, Sendable, Equatable {
 }
 
 enum HistoryRange: String, CaseIterable, Identifiable, Sendable {
-    case hour = "1h", day = "24h", week = "7d"
+    case hour = "1h", day = "24h", week = "7d", month = "30d"
     var id: String { rawValue }
     var seconds: TimeInterval {
-        switch self { case .hour: 3600; case .day: 86_400; case .week: 604_800 }
+        switch self {
+        case .hour: 3600
+        case .day: 86_400
+        case .week: 604_800
+        case .month: 30 * 86_400
+        }
     }
 }
 
@@ -719,6 +727,23 @@ extension MetricSnapshot {
             anomalyRatio: 1.2,
             updated: Date(),
             sampleCoverage: 5 * 86_400
+        )
+        s.exposure = ExposureReport(
+            score: 84,
+            findings: [
+                ExposureFinding(
+                    title: "4 credential files are readable by agents",
+                    detail: "Includes .ssh/config, .config/gh/hosts.yml, .npmrc.",
+                    level: .high, weight: 12, symbol: "key.horizontal"
+                )
+            ],
+            credentialCount: 4,
+            mcpServers: ["rea"],
+            leakCount: 0,
+            exposedPorts: 0,
+            unsignedAgents: 0,
+            checkedAt: Date(),
+            checked: true
         )
         let today = Calendar.current.startOfDay(for: Date())
         s.chargebackDays = [

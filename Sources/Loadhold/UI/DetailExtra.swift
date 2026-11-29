@@ -253,6 +253,7 @@ struct DeveloperView: View {
                 .frame(width: 300)
             }
             chargebackExportCard
+            JunkCard()
             portsTable
             DetailCard(title: "Homebrew", symbol: "mug", tint: palette.projects, trailing: model.brewPackages.isEmpty ? "" : "\(model.brewPackages.count) packages") {
                 if model.brewPackages.isEmpty {

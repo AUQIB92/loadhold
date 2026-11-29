@@ -36,7 +36,27 @@ final class QuotaPacer {
         save(force: true)
     }
 
-    func evaluate(snapshot: MetricSnapshot, now: Date = Date()) -> QuotaPacerState {
+    func evaluate(snapshot: MetricSnapshot, points: [TokenUsagePoint] = [], now: Date = Date()) -> QuotaPacerState {
+        let defaults = UserDefaults.standard
+        let fiveCap = max(0, Int((defaults.object(forKey: "quotaFiveHourCapMillions") as? Double ?? 0) * 1_000_000))
+        let weeklyCap = max(0, Int((defaults.object(forKey: "quotaWeeklyCapMillions") as? Double ?? 0) * 1_000_000))
+        let plan = QuotaPlanTier(rawValue: defaults.string(forKey: "quotaPlanTier") ?? "") ?? .claudeMax
+        let enabled = defaults.object(forKey: "quotaPacingEnabled") as? Bool ?? true
+        let anomalyEnabled = defaults.object(forKey: "quotaAnomalyEnabled") as? Bool ?? true
+
+        if points.count >= 2 {
+            return pointState(
+                points: points,
+                snapshot: snapshot,
+                fiveCap: fiveCap,
+                weeklyCap: weeklyCap,
+                plan: plan,
+                enabled: enabled,
+                anomalyEnabled: anomalyEnabled,
+                now: now
+            )
+        }
+
         let today = max(0, snapshot.tokenTotals.tokens.total)
         var currentAllTime: Int
 
@@ -53,12 +73,6 @@ final class QuotaPacer {
 
         trim(now: now)
         saveIfNeeded(now: now)
-
-        let defaults = UserDefaults.standard
-        let fiveCap = max(0, Int((defaults.object(forKey: "quotaFiveHourCapMillions") as? Double ?? 0) * 1_000_000))
-        let weeklyCap = max(0, Int((defaults.object(forKey: "quotaWeeklyCapMillions") as? Double ?? 0) * 1_000_000))
-        let plan = QuotaPlanTier(rawValue: defaults.string(forKey: "quotaPlanTier") ?? "") ?? .claudeMax
-        let enabled = defaults.object(forKey: "quotaPacingEnabled") as? Bool ?? true
 
         let burn = currentBurn(snapshot: snapshot, currentAllTime: currentAllTime, now: now)
         var fiveHour = window(
@@ -80,7 +94,6 @@ final class QuotaPacer {
             weekly.capTokens = 0
         }
 
-        let anomalyEnabled = defaults.object(forKey: "quotaAnomalyEnabled") as? Bool ?? true
         let shortRate = rate(over: 300, currentAllTime: currentAllTime, now: now)
         let baseRate = rate(over: 900, currentAllTime: currentAllTime, now: now)
         let ratio = baseRate > 1 ? shortRate / baseRate : 0
@@ -102,6 +115,93 @@ final class QuotaPacer {
             updated: now,
             sampleCoverage: coverage
         )
+    }
+
+    // MARK: - Exact per-turn windows
+
+    /// Rolling windows from the CLI's own per-turn timestamps. This is the
+    /// accurate path; the sampled path above only runs before enough points
+    /// exist (first launch, or an agent that writes no timestamps).
+    private func pointState(
+        points: [TokenUsagePoint],
+        snapshot: MetricSnapshot,
+        fiveCap: Int,
+        weeklyCap: Int,
+        plan: QuotaPlanTier,
+        enabled: Bool,
+        anomalyEnabled: Bool,
+        now: Date
+    ) -> QuotaPacerState {
+        let liveBurn = snapshot.tokenSessions.map(\.burnTokensPerMinute).reduce(0, +)
+        let burn = max(pointRate(points, seconds: 900, now: now), liveBurn)
+
+        var fiveHour = pointWindow(points: points, seconds: 5 * 3600, cap: fiveCap, burn: burn, now: now)
+        var weekly = pointWindow(points: points, seconds: 7 * 86_400, cap: weeklyCap, burn: burn, now: now)
+        if !enabled {
+            fiveHour.capTokens = 0
+            weekly.capTokens = 0
+        }
+
+        let shortRate = pointRate(points, seconds: 300, now: now)
+        let baseRate = pointRate(points, seconds: 900, now: now)
+        let ratio = baseRate > 1 ? shortRate / baseRate : 0
+        let coverage = points.first.map { min(7 * 86_400, now.timeIntervalSince($0.date)) } ?? 0
+        let anomaly = enabled
+            && anomalyEnabled
+            && coverage >= 300
+            && shortRate >= 5_000
+            && ratio >= 3
+
+        let etas = [fiveHour.timeToWall, weekly.timeToWall].compactMap { $0 }
+        return QuotaPacerState(
+            plan: plan,
+            fiveHour: fiveHour,
+            weekly: weekly,
+            timeToWall: etas.min(),
+            anomaly: anomaly,
+            anomalyRatio: ratio,
+            updated: now,
+            sampleCoverage: coverage
+        )
+    }
+
+    private func pointWindow(
+        points: [TokenUsagePoint],
+        seconds: TimeInterval,
+        cap: Int,
+        burn: Double,
+        now: Date
+    ) -> QuotaWindow {
+        let cutoff = now.addingTimeInterval(-seconds)
+        let used = points.reduce(0) { $0 + ($1.date >= cutoff ? $1.tokenTotal : 0) }
+        let coverage = points.first.map { min(seconds, now.timeIntervalSince($0.date)) } ?? 0
+        let remaining = max(0, cap - used)
+        let eta: TimeInterval?
+        if cap <= 0 {
+            eta = nil
+        } else if remaining == 0 {
+            eta = 0
+        } else if burn > 1 {
+            eta = Double(remaining) / burn * 60
+        } else {
+            eta = nil
+        }
+        return QuotaWindow(
+            windowSeconds: seconds,
+            usedTokens: used,
+            capTokens: cap,
+            burnTokensPerMinute: burn,
+            timeToWall: eta,
+            coverage: coverage
+        )
+    }
+
+    private func pointRate(_ points: [TokenUsagePoint], seconds: TimeInterval, now: Date) -> Double {
+        let cutoff = now.addingTimeInterval(-seconds)
+        let tokens = points.reduce(0) { $0 + ($1.date >= cutoff ? $1.tokenTotal : 0) }
+        let span = min(seconds, points.first.map { now.timeIntervalSince($0.date) } ?? 0)
+        guard span >= 60 else { return 0 }
+        return Double(tokens) / span * 60
     }
 
     // MARK: - Windows

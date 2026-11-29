@@ -49,9 +49,14 @@ Mac monitors answer **how busy** the machine is. Very few answer **why**, **what
 7. **Policy-driven idle pause.** Parks a truly quiet agent tree after 20 minutes, or the least-recently-used idle tree when swap crosses the configured threshold. Resume one session or all from the menu bar; the parked RAM is visible.
 8. **Orphan reaper.** Groups detached Cursor/VS Code extension hosts, language servers and node/python trees, shows the real RAM/CPU, and routes cleanup through the safe-stop preview with a persisted “saved this week” counter.
 9. **Project ledger.** The unit is the project, not the process. See the agent sessions, dev servers, memory, energy, electricity cost, **token cost** and idle time a project is actually carrying — and whether quitting is safe.
-10. **Quota pacer.** Pick a plan label, enter your own 5-hour and weekly token caps, and watch live burn against rolling windows. Time to Wall sits in the menu bar; a 3x burn spike raises an alert. Loadhold never calls a vendor quota API.
+10. **Quota pacer.** Pick a plan label, enter your own 5-hour and weekly token caps, and watch live burn against real rolling windows built from the CLIs' own per-turn timestamps. Time to Wall sits in the menu bar; a 3x burn spike raises an alert. Loadhold never calls a vendor quota API.
 11. **Invoice-ready chargeback.** Export the project ledger as local CSV or PDF, with date range, API-equivalent token cost, estimated energy cost and active agent hours. No cloud, no account, no spreadsheet cleanup.
 12. **A local savings counter.** The menu-bar popover shows cache alerts and orphan RAM reclaimed, so the value is measured in work avoided, not a dashboard impression.
+13. **Exposure score.** One number for the agent attack surface: permission bypass flags, readable credentials, MCP servers, unsigned binaries, exposed agent ports and secret-shaped strings in local logs. Every point lost is a finding with a path and a fix.
+14. **Loadhold Shield.** `Loadhold run` starts an agent inside a deny-by-default Seatbelt profile: writes only under the workspace and `/tmp`, no network by default, credential paths denied. A Claude Code hook guard and an Ed25519-signed security receipt close the loop.
+15. **Agent-native access.** A stdio MCP server and `loadhold` status commands let an agent read its own budget, the project ledger and the exposure report — and ask to pause itself, reversibly.
+16. **Scratch-folder audit.** Measure the temp folders agents leave behind, show age and writer, and move only the safe ones to the Trash after a preview.
+17. **A portable team ledger.** Export per-machine JSON/CSV and merge files locally. No account, no cloud.
 
 ---
 
@@ -159,6 +164,17 @@ Loadhold.app/Contents/MacOS/Loadhold --license           # free launch, machine 
 Loadhold.app/Contents/MacOS/Loadhold --tokens            # token ledger for today
 Loadhold.app/Contents/MacOS/Loadhold --budget            # budget status for an agent or script
 Loadhold.app/Contents/MacOS/Loadhold --budget --budget-json
+Loadhold.app/Contents/MacOS/Loadhold --status            # score, verdict, load and today's tokens
+Loadhold.app/Contents/MacOS/Loadhold --projects          # project ledger
+Loadhold.app/Contents/MacOS/Loadhold --exposure          # local exposure audit and posture score
+Loadhold.app/Contents/MacOS/Loadhold --junk              # agent scratch folders (preview)
+Loadhold.app/Contents/MacOS/Loadhold --junk-clean        # move the safe ones to the Trash
+Loadhold.app/Contents/MacOS/Loadhold --team --out team.json
+Loadhold.app/Contents/MacOS/Loadhold --team-merge a.json b.json
+Loadhold.app/Contents/MacOS/Loadhold --mcp               # stdio MCP server for agents
+Loadhold.app/Contents/MacOS/Loadhold run --workspace . -- claude   # Shield sandbox
+Loadhold.app/Contents/MacOS/Loadhold --hook-snippet       # Claude Code hook guard config
+Loadhold.app/Contents/MacOS/Loadhold --security-receipt   # Ed25519-signed exposure receipt
 Loadhold.app/Contents/MacOS/Loadhold --render            # all screenshots in renders/
 ```
 
@@ -191,6 +207,10 @@ Loadhold never fabricates a number. Where macOS does not expose a metric, the pa
 | Session/daily spend budgets | local totals + UserDefaults | Live; pause is opt-in |
 | Project energy/cost/idle | project ledger, persisted daily | Live estimate |
 | Process signature, Team ID, sandbox | `Security.framework` | Live, on demand |
+| Exposure score | agent config files, credential existence, `codesign`, log patterns | Live (5 min cache) |
+| Shield sandbox | generated Seatbelt profile via `sandbox-exec` | Live |
+| Security receipt | local Ed25519 key, CryptoKit | Live |
+| Endpoint Security / Network Extension | Apple-granted entitlement | **Not included** |
 | Listening ports + project folders | `lsof` + `proc_pidinfo` | Live |
 | Agent sessions + local token totals | process scan + CLI JSONL logs | Live, best effort |
 | System output volume | CoreAudio | Live |
@@ -233,7 +253,11 @@ Sources/Loadhold/
 - **`TokenReader`** reads the CLIs' local JSONL logs into a per-session ledger: the four token classes, models, turns, tool calls, cache hit and any cost the CLI wrote itself. A local editable `prices.json` prices the rest; unknown models stay unpriced. Sessions attach to a live process by working directory, agent and time, and ambiguous rows stay detached rather than guessed.
 - **`CacheGuardReader`** reads only the tail of recent Claude Code transcripts, honors the `ephemeral_1h`/`ephemeral_5m` cache hint, and exposes last-turn usage, TTL and a low-read-ratio invalidation signal. It never guesses an expired TTL.
 - **`OrphanDetector`** groups detached editor helpers, LSPs and dev-server trees by parentage, excludes active agent trees, and leaves every stop behind the safe-stop preview.
-- **`QuotaPacer`** samples aggregate token counts locally, keeps eight days of history, and calculates rolling 5-hour/weekly usage, burn and Time to Wall against user-entered caps. It never guesses a vendor limit.
+- **`QuotaPacer`** computes true rolling 5-hour and weekly windows from the CLIs' own per-turn timestamps (`TokenUsageStore`, 35 days, aggregate numbers only). The older sampled history remains as the first-run fallback. It never guesses a vendor limit.
+- **`ReplayRollupStore`** keeps hourly average/max rows for 30 days in `replay.sqlite`; the timeline reads raw points for short spans and rollups for day/week/month.
+- **`TokenParseCache`** keys parsed transcripts by size and modification time, so an unchanged log is not read again.
+- **`SecurityAuditor`** performs the local exposure audit: agent config posture, readable credentials (counted, never opened), MCP inventory, code signatures, exposed agent ports and a secret-pattern scan over local transcripts.
+- **`Shield`** generates a deny-by-default Seatbelt profile for `Loadhold run`, evaluates Claude Code `PreToolUse` hook payloads, reports writes outside the workspace, and signs a security receipt with an Ed25519 key kept locally.
 - **`ChargebackStore`** persists a compact daily project ledger; `ChargebackExporter` writes CSV or a local PDF invoice with agent tokens, API-equivalent cost, active agent hours and estimated energy.
 - **`LicenseManager`** marks the app as GPLv3 open source and keeps the signed offline-key verifier for a future signed-build flow; there is no account or license server.
 - **`AgentTokenSlice`** joins the ledger to `AgentHealth`. Session and daily dollar budgets warn at 80%, flag at 100%, and optionally pause the whole tree with SIGSTOP.
@@ -257,6 +281,24 @@ Sources/Loadhold/
 | `⇧⌘D` | Jump to Developer |
 | `⇧⌘C` | Copy the snapshot as JSON |
 
+### Exposure and Shield
+
+```bash
+Loadhold --exposure                        # posture score + evidence
+Loadhold run --workspace . -- claude       # deny-by-default sandbox
+Loadhold --hook-snippet                    # Claude Code PreToolUse guard
+Loadhold --audit-writes . --minutes 60     # writes outside the project
+Loadhold --security-receipt --out r.json   # Ed25519-signed incident receipt
+Loadhold --verify-receipt r.json
+```
+
+`run` denies network by default (`--allow-network` to opt in), restricts writes
+to the workspace and `/tmp`, and denies `~/.ssh`, `~/.aws`, `~/.config/gh`,
+keychains and the agents' own credential files. The hook guard denies the same
+reads, writes outside the hook payload's `cwd`, and `curl … | sh`. The receipt is
+signed with a key generated on this Mac and stored in
+`~/Library/Application Support/Loadhold/`; verification is local.
+
 ---
 
 ## Provenance and honesty
@@ -279,17 +321,18 @@ The wedge is not more graphs. It is the **agent-era performance guard**: detect 
 
 ## Known limits / next
 
-**Implemented in this build:** Agent Watchdog with budgets and pause/stop, prompt-cache TTL guard, idle/swap auto-park with resume-all, orphan helper reaper with safe-stop previews, quota pacer, invoice-ready CSV/PDF chargeback, GPLv3 open source, offline signed licensing (retained for a future signed-build flow), project ledger with energy/cost, self-footprint card, Rust token accelerator.
+**Implemented in this build:** Agent Watchdog with budgets and pause/stop, prompt-cache TTL guard, idle/swap auto-park with resume-all, orphan helper reaper with safe-stop previews, exact per-turn quota windows, 30-day hourly replay, token parse cache, Gemini adapter, MCP server and status CLI, scratch-folder audit, exposure score, Loadhold Shield (sandbox run, hook guard, signed receipt), team ledger export, invoice-ready CSV/PDF chargeback, GPLv3 open source, offline signed licensing (retained for a future signed-build flow), project ledger with energy/cost, self-footprint card, Rust token accelerator.
 
-**Still on the P0 list (see the plan):** Developer ID notarization, Sparkle updates, macOS 15 support, 30-day downsampled replay, per-app network helper, multi-Mac team dashboard.
+**Still on the P0 list (see the plan):** Developer ID notarization, Sparkle updates, macOS 15 support, per-app network helper, multi-Mac team dashboard.
 
 - Fan curves are displayed, not written: SMC writes need a privileged helper and cooperation with `thermalmonitord`.
-- History is 30k raw points (~16 hours at 2 s), not the 30 days the timeline offers in its longest range. Longer retention needs downsampled storage. Pausing holds a process with SIGSTOP; Loadhold resumes it on quit, but a force-quit while paused can leave it stopped until you resume it or reboot.
+- History keeps 30,000 raw points (~16 hours at 2 s) plus hourly rollups for 30 days. Spans longer than a few hours read the rollups, so the shape is real but per-sample detail is not retained for a month. Pausing holds a process with SIGSTOP; Loadhold resumes it on quit, but a force-quit while paused can leave it stopped until you resume it or reboot.
 - Project cost combines electricity and token spend. Token cost is an **API-equivalent estimate** from the local price table; subscription plans have no marginal dollar cost, so treat the number as value burned, not a bill.
-- Quota pacing uses a local sampled history and **you enter the caps**. It does not read a vendor account or guess a plan limit; if Loadhold was quit for long periods, coverage is labeled instead of fabricated.
+- Quota pacing builds rolling 5-hour and weekly windows from the CLIs' own per-turn timestamps, stored locally for 35 days; **you enter the caps**. It does not read a vendor account or guess a plan limit; if Loadhold was quit for long periods, coverage is labeled instead of fabricated.
 - Chargeback exports are invoice-ready but not a vendor bill: token cost is API-equivalent and energy is a kernel estimate.
 - The app is GPLv3 and needs no key. The offline license verifier remains local for a future signed-build flow; a machine-bound key is enforced on this Mac, and an unbound key's seat count is a license term, not a remote activation audit. There is no license server or account.
-- The token ledger covers **today** and Claude, Codex and OpenCode. The cache guard currently reads Claude Code transcripts (where the 5-minute/1-hour hint is written); Codex/Gemini adapters, multi-day history and deeper tool-level waste detection are next.
+- The token ledger covers **today** for Claude, Codex and OpenCode, and best-effort Gemini CLI sessions; per-turn points are kept 35 days, so the seven-day chart fills in as the Mac runs. The cache guard reads Claude Code transcripts (where the 5-minute/1-hour hint is written). Cursor has no stable local usage log, so it is detected as an agent but not priced; Loadhold skips a row rather than guessing.
+- Shield is a local Seatbelt profile and a hook guard, not a kernel extension. **Endpoint Security and Network Extension enforcement need Apple-granted entitlements and are not shipped**; the exposure audit says so instead of pretending. `sandbox-exec` is deprecated by Apple but still works on macOS 26.
 - macOS 26+ only; the on-device assistant is the reason.
 - The build is ad-hoc signed, not notarized; a clean Mac needs right-click → Open.
 - Per-app audio needs an audio tap entitlement and a privileged installer.

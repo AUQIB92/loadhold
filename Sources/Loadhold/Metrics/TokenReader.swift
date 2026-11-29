@@ -8,6 +8,7 @@ final class TokenReader {
     private struct LedgerResult: Sendable {
         var sessions: [TokenSession] = []
         var totals = TokenTotals()
+        var points: [TokenUsagePoint] = []
         var helperUsed = false
         var elapsedMS: Int = 0
     }
@@ -17,19 +18,20 @@ final class TokenReader {
     private var burn: [String: (tokensPerMinute: Double, dollarsPerHour: Double)] = [:]
     private var prices = PriceTable.load()
     private var pricesModified: Date?
+    private let parseCache = TokenParseCache()
     private let iso = ISO8601DateFormatter()
 
     private let refreshInterval: TimeInterval = 45
 
-    func ledger(now: Date = Date()) -> (sessions: [TokenSession], totals: TokenTotals) {
+    func ledger(now: Date = Date()) -> (sessions: [TokenSession], totals: TokenTotals, points: [TokenUsagePoint]) {
         if let cache, now.timeIntervalSince(cache.date) < refreshInterval {
-            return (cache.result.sessions, cache.result.totals)
+            return (cache.result.sessions, cache.result.totals, cache.result.points)
         }
 
         let result = read(now: now)
         cache = (now, result)
         updateBurn(result.sessions, now: now)
-        return (applyBurn(result.sessions), result.totals)
+        return (applyBurn(result.sessions), result.totals, result.points)
     }
 
     /// Greedy, one-to-one attribution of live agent processes to token sessions.
@@ -131,11 +133,19 @@ final class TokenReader {
         reloadPricesIfNeeded()
         var result = readHelper(now: now) ?? readFallback(now: now) ?? LedgerResult()
         let opencode = readOpenCode(now: now)
-        if !opencode.isEmpty {
-            result.sessions += opencode
+        if !opencode.sessions.isEmpty {
+            result.sessions += opencode.sessions
+            result.points += opencode.points
             result.sessions.sort { $0.updated > $1.updated }
             result.totals = totals(for: result.sessions, generated: result.totals.generated)
             result.helperUsed = true
+        }
+        let gemini = readGemini(now: now)
+        if !gemini.sessions.isEmpty {
+            result.sessions += gemini.sessions
+            result.points += gemini.points
+            result.sessions.sort { $0.updated > $1.updated }
+            result.totals = totals(for: result.sessions, generated: result.totals.generated)
         }
         return result
     }
@@ -158,15 +168,15 @@ final class TokenReader {
 
     /// OpenCode stores authoritative per-session tokens and cost in its local
     /// SQLite database. Read-only; no schema migration, no writes, no network.
-    private func readOpenCode(now: Date) -> [TokenSession] {
+    private func readOpenCode(now: Date) -> (sessions: [TokenSession], points: [TokenUsagePoint]) {
         let url = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".local/share/opencode/opencode.db")
-        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        guard FileManager.default.fileExists(atPath: url.path) else { return ([], []) }
 
         var db: OpaquePointer?
         guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let db else {
             sqlite3_close(db)
-            return []
+            return ([], [])
         }
         defer { sqlite3_close(db) }
 
@@ -180,7 +190,7 @@ final class TokenReader {
         """
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
-            return []
+            return ([], [])
         }
         defer { sqlite3_finalize(statement) }
         sqlite3_bind_int64(statement, 1, since)
@@ -197,6 +207,7 @@ final class TokenReader {
             var reportedCost: Double = 0
         }
         var rows: [String: Acc] = [:]
+        var points: [TokenUsagePoint] = []
 
         while sqlite3_step(statement) == SQLITE_ROW {
             guard let idPointer = sqlite3_column_text(statement, 0),
@@ -242,9 +253,20 @@ final class TokenReader {
             acc.models[model, default: TokenCounts()] += delta
             acc.modelCosts[model, default: 0] += cost
             rows[id] = acc
+
+            if created > 0, delta.total > 0 {
+                points.append(TokenUsagePoint(
+                    date: Date(timeIntervalSince1970: Double(created) / 1000),
+                    tokens: delta,
+                    cost: cost > 0 ? cost : prices.cost(delta, model: model),
+                    agent: "opencode",
+                    sessionID: id,
+                    model: model
+                ))
+            }
         }
 
-        return rows.map { id, acc in
+        let sessions = rows.map { id, acc in
             let models = acc.models.map { name, tokens in
                 TokenModelUsage(name: name, tokens: tokens, cost: acc.modelCosts[name])
             }
@@ -269,6 +291,7 @@ final class TokenReader {
             return session
         }
         .filter { $0.tokens.total > 0 || $0.dailyCost > 0 }
+        return (sessions, points)
     }
 
     private func int(_ value: Any?) -> Int {
@@ -277,6 +300,120 @@ final class TokenReader {
 
     private func int64(_ value: Any?) -> Int64 {
         (value as? NSNumber)?.int64Value ?? 0
+    }
+
+    private func firstInt(_ object: [String: Any], _ keys: [String]) -> Int {
+        for key in keys {
+            if let value = object[key] as? NSNumber { return value.intValue }
+        }
+        return 0
+    }
+
+    // MARK: - Gemini CLI (chat JSON)
+
+    /// Gemini CLI records each session as JSON under `~/.gemini/tmp/<hash>/chats`.
+    /// The schema is vendor-owned, so this reader is deliberately tolerant: it
+    /// emits a row only when a `tokens` object is really present, and never
+    /// guesses a missing number.
+    private func readGemini(now: Date) -> (sessions: [TokenSession], points: [TokenUsagePoint]) {
+        let fm = FileManager.default
+        let root = fm.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/tmp")
+        guard fm.fileExists(atPath: root.path) else { return ([], []) }
+
+        let startOfDay = Calendar.current.startOfDay(for: now)
+        var sessions: [TokenSession] = []
+        var points: [TokenUsagePoint] = []
+        var files = 0
+
+        guard let enumerator = fm.enumerator(
+            at: root,
+            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
+            options: [.skipsHiddenFiles]
+        ) else { return ([], []) }
+
+        for case let url as URL in enumerator {
+            guard files < 30 else { break }
+            guard url.pathExtension == "json" else { continue }
+            guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
+                  let modified = values.contentModificationDate, modified >= startOfDay,
+                  (values.fileSize ?? 0) < 40_000_000,
+                  let data = try? Data(contentsOf: url),
+                  let root = try? JSONSerialization.jsonObject(with: data)
+            else { continue }
+            files += 1
+
+            let records: [[String: Any]]
+            if let object = root as? [String: Any] {
+                records = (object["messages"] as? [[String: Any]])
+                    ?? (object["history"] as? [[String: Any]])
+                    ?? []
+            } else if let array = root as? [[String: Any]] {
+                records = array
+            } else {
+                continue
+            }
+
+            let sessionID = (root as? [String: Any])?["sessionId"] as? String
+                ?? url.deletingPathExtension().lastPathComponent
+            var tokens = TokenCounts()
+            var started: Date?
+            var updated: Date?
+            var model: String?
+            var turns = 0
+            var sessionPoints: [TokenUsagePoint] = []
+
+            for record in records {
+                let usage = (record["tokens"] as? [String: Any])
+                    ?? (record["usage"] as? [String: Any])
+                    ?? [:]
+                guard !usage.isEmpty else { continue }
+                let delta = TokenCounts(
+                    input: firstInt(usage, ["input", "promptTokenCount", "input_tokens"]),
+                    output: firstInt(usage, ["output", "candidatesTokenCount", "output_tokens"]),
+                    cacheRead: firstInt(usage, ["cached", "cachedContentTokenCount", "cache_read"]),
+                    cacheWrite: firstInt(usage, ["cache_write", "cacheWrite"])
+                )
+                guard delta.total > 0 else { continue }
+                let stamp = (record["timestamp"] as? String).flatMap { parseISO($0) }
+                    ?? (record["time"] as? Double).map { Date(timeIntervalSince1970: $0 > 1_000_000_000_000 ? $0 / 1000 : $0) }
+                tokens += delta
+                turns += 1
+                if let stamp {
+                    started = started ?? stamp
+                    updated = stamp
+                    let m = record["model"] as? String
+                    if let m { model = m }
+                    sessionPoints.append(TokenUsagePoint(
+                        date: stamp,
+                        tokens: delta,
+                        cost: prices.cost(delta, model: model ?? "gemini"),
+                        agent: "gemini",
+                        sessionID: sessionID,
+                        model: model
+                    ))
+                }
+            }
+
+            guard tokens.total > 0 else { continue }
+            let modelUsage = TokenModelUsage(name: model ?? "gemini", tokens: tokens, cost: nil)
+            var session = TokenSession(
+                id: sessionID,
+                agent: "gemini",
+                project: nil,
+                cwd: nil,
+                branch: nil,
+                started: started ?? modified,
+                updated: updated ?? modified,
+                tokens: tokens,
+                turns: turns,
+                toolCalls: 0,
+                models: [modelUsage]
+            )
+            session.dailyCost = prices.cost(models: [modelUsage])
+            sessions.append(session)
+            points.append(contentsOf: sessionPoints)
+        }
+        return (sessions, points)
     }
 
     private func double(_ value: Any?) -> Double {
@@ -367,7 +504,26 @@ final class TokenReader {
         }
 
         sessions.sort { $0.updated > $1.updated }
-        return LedgerResult(sessions: sessions, totals: totals, helperUsed: true, elapsedMS: payload.elapsedMS ?? 0)
+        let points = (payload.points ?? []).compactMap { row -> TokenUsagePoint? in
+            guard let stamp = row.t, stamp > 0 else { return nil }
+            let tokens = TokenCounts(
+                input: row.input ?? 0,
+                output: row.output ?? 0,
+                cacheRead: row.cacheRead ?? 0,
+                cacheWrite: row.cacheWrite ?? 0
+            )
+            guard tokens.total > 0 else { return nil }
+            let cost = row.cost ?? prices.cost(tokens, model: row.model ?? "unknown")
+            return TokenUsagePoint(
+                date: Date(timeIntervalSince1970: stamp / 1000),
+                tokens: tokens,
+                cost: cost,
+                agent: row.agent,
+                sessionID: row.session,
+                model: row.model
+            )
+        }
+        return LedgerResult(sessions: sessions, totals: totals, points: points, helperUsed: true, elapsedMS: payload.elapsedMS ?? 0)
     }
 
     private func helperURL() -> URL? { Self.helperPath() }
@@ -399,6 +555,7 @@ final class TokenReader {
         ]
         let startOfDay = Calendar.current.startOfDay(for: now)
         var sessions: [TokenSession] = []
+        var points: [TokenUsagePoint] = []
         var files = 0
 
         for (agent, root) in roots {
@@ -413,14 +570,31 @@ final class TokenReader {
                 guard url.pathExtension == "jsonl" else { continue }
                 guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
                       let modified = values.contentModificationDate, modified >= startOfDay,
-                      (values.fileSize ?? 0) < 60_000_000,
-                      let data = try? Data(contentsOf: url),
-                      let text = String(data: data, encoding: .utf8)
+                      let size = values.fileSize.map(Int64.init), size > 0, size < 60_000_000
                 else { continue }
                 files += 1
-                if let session = parseFallbackFile(text: text, agent: agent, name: url.deletingPathExtension().lastPathComponent, now: now) {
-                    sessions.append(session)
+
+                let stamp = modified.timeIntervalSince1970
+                if let hit = parseCache.cached(path: url.path, size: size, mtime: stamp) {
+                    sessions.append(hit.session)
+                    points.append(contentsOf: hit.points)
+                    continue
                 }
+
+                guard let data = try? Data(contentsOf: url),
+                      let text = String(data: data, encoding: .utf8),
+                      let parsed = parseFallbackFile(text: text, agent: agent, name: url.deletingPathExtension().lastPathComponent, now: now)
+                else { continue }
+                sessions.append(parsed.session)
+                points.append(contentsOf: parsed.points)
+                parseCache.store(
+                    path: url.path,
+                    size: size,
+                    mtime: stamp,
+                    session: parsed.session,
+                    points: parsed.points,
+                    now: now
+                )
             }
         }
 
@@ -436,10 +610,10 @@ final class TokenReader {
             totals.costByAgent[session.agent, default: 0] += session.dailyCost
         }
         sessions.sort { $0.updated > $1.updated }
-        return LedgerResult(sessions: sessions, totals: totals, helperUsed: false, elapsedMS: 0)
+        return LedgerResult(sessions: sessions, totals: totals, points: points, helperUsed: false, elapsedMS: 0)
     }
 
-    private func parseFallbackFile(text: String, agent: String, name: String, now: Date) -> TokenSession? {
+    private func parseFallbackFile(text: String, agent: String, name: String, now: Date) -> (session: TokenSession, points: [TokenUsagePoint])? {
         var tokens = TokenCounts()
         var modelTokens: [String: TokenCounts] = [:]
         var cwd: String?
@@ -451,18 +625,21 @@ final class TokenReader {
         var toolCalls = 0
         var reportedCost: Double?
         var seen = Set<String>()
+        var points: [TokenUsagePoint] = []
 
         for line in text.split(separator: "\n") {
             guard let data = line.data(using: .utf8),
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
             else { continue }
 
+            var turnDate: Date?
             if let value = object["sessionId"] as? String { sessionID = value }
             if let value = object["cwd"] as? String { cwd = value }
             if let value = object["gitBranch"] as? String { branch = value }
             if let stamp = object["timestamp"] as? String, let date = parseISO(stamp) {
                 if started == nil { started = date }
                 updated = date
+                turnDate = date
             }
 
             if agent == "claude" {
@@ -496,6 +673,16 @@ final class TokenReader {
                 if let content = message["content"] as? [[String: Any]] {
                     toolCalls += content.filter { $0["type"] as? String == "tool_use" }.count
                 }
+                if let turnDate, delta.total > 0 {
+                    points.append(TokenUsagePoint(
+                        date: turnDate,
+                        tokens: delta,
+                        cost: prices.cost(delta, model: model),
+                        agent: "claude",
+                        sessionID: sessionID,
+                        model: model
+                    ))
+                }
             } else {
                 guard let payload = object["payload"] as? [String: Any] else { continue }
                 if let cwdValue = payload["cwd"] as? String { cwd = cwdValue }
@@ -513,6 +700,16 @@ final class TokenReader {
                     tokens += delta
                     modelTokens["codex", default: TokenCounts()] += delta
                     turns += 1
+                    if let turnDate, delta.total > 0 {
+                        points.append(TokenUsagePoint(
+                            date: turnDate,
+                            tokens: delta,
+                            cost: prices.cost(delta, model: "codex"),
+                            agent: "codex",
+                            sessionID: sessionID,
+                            model: "codex"
+                        ))
+                    }
                 }
             }
         }
@@ -534,7 +731,7 @@ final class TokenReader {
         )
         session.reportedCost = reportedCost
         session.dailyCost = prices.cost(models: models)
-        return session
+        return (session, points)
     }
 
     private func parseISO(_ value: String) -> Date? {
@@ -569,11 +766,32 @@ private struct HelperPayload: Decodable {
     var generated: Double?
     var elapsedMS: Int?
     var sessions: [HelperSession]?
+    var points: [HelperPoint]?
 
     enum CodingKeys: String, CodingKey {
         case generated
         case elapsedMS = "elapsed_ms"
         case sessions
+        case points
+    }
+}
+
+private struct HelperPoint: Decodable {
+    var t: Double?
+    var agent: String
+    var session: String
+    var model: String?
+    var input: Int?
+    var output: Int?
+    var cacheRead: Int?
+    var cacheWrite: Int?
+    var cost: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case t, agent, session, model, input, output
+        case cacheRead = "cache_read"
+        case cacheWrite = "cache_write"
+        case cost = "cost_usd"
     }
 }
 

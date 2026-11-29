@@ -30,6 +30,8 @@ struct TokensDetailView: View {
 
             quotaCard
 
+            sevenDayCard
+
             if sessions.isEmpty {
                 DetailCard(title: "No token ledger yet", symbol: "creditcard", tint: palette.agents) {
                     VStack(spacing: 8) {
@@ -189,6 +191,49 @@ struct TokensDetailView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
+            }
+        }
+    }
+
+    private var sevenDayCard: some View {
+        let days = model.snapshot.tokenDays
+        let peak = max(1, days.map(\.tokens).max() ?? 1)
+        let total = days.reduce(0) { $0 + $1.tokens }
+        return DetailCard(
+            title: "Last 7 days",
+            symbol: "chart.bar.xaxis",
+            tint: palette.agents,
+            trailing: "\(Fmt.compactCount(total)) tokens · \(Fmt.money(days.reduce(0) { $0 + $1.cost }))"
+        ) {
+            if days.isEmpty || total == 0 {
+                Text("Per-turn points build up as agents run. They are stored locally for 35 days; this chart fills in from the CLI timestamps.")
+                    .font(.system(size: 9)).foregroundStyle(.secondary)
+            } else {
+                HStack(alignment: .bottom, spacing: 10) {
+                    ForEach(days) { day in
+                        VStack(spacing: 4) {
+                            Text(day.tokens == 0 ? "—" : Fmt.compactCount(day.tokens))
+                                .font(.system(size: 7.5)).monospacedDigit().foregroundStyle(.tertiary)
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(day.tokens == 0 ? palette.line.opacity(0.5) : palette.agents.opacity(0.75))
+                                .frame(width: 30, height: max(3, 54 * CGFloat(day.tokens) / CGFloat(peak)))
+                            Text(day.day.formatted(.dateTime.weekday(.narrow)))
+                                .font(.system(size: 8, weight: .medium)).foregroundStyle(.secondary)
+                            Text("\(day.sessions)")
+                                .font(.system(size: 7)).monospacedDigit().foregroundStyle(.tertiary)
+                        }
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text("Points are the CLI's own timestamps.")
+                        Text("Days with no points show —, never zero.")
+                        Text("Session count under each bar.")
+                    }
+                    .font(.system(size: 8.5)).foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 220, alignment: .trailing)
+                }
+                .frame(maxWidth: .infinity, minHeight: 96, alignment: .bottomLeading)
             }
         }
     }

@@ -99,6 +99,27 @@ for `/download/Loadhold-1.0.dmg` is 302-redirected to the release by
 **Manual drag-and-drop:** run `npm run build:static` and drag the **contents**
 of `web/out/` (not the repo, not the `out` folder itself) into Netlify Drop.
 
+
+## Agent-native and security commands
+
+The app binary is also the CLI:
+
+```bash
+Loadhold --status                     # score, verdict, load, today's tokens
+Loadhold --projects                   # project ledger
+Loadhold --exposure                   # exposure score + findings
+Loadhold --mcp                        # stdio MCP server (8 tools)
+Loadhold run --workspace . -- claude  # Shield sandbox
+Loadhold --hook-snippet               # Claude Code PreToolUse guard
+Loadhold --junk                       # scratch folders, preview only
+Loadhold --team --out team.json       # portable ledger
+```
+
+The MCP server exposes `loadhold_status`, `loadhold_agents`, `loadhold_projects`,
+`loadhold_budget`, `loadhold_tokens`, `loadhold_junk`, `loadhold_pause` and
+`loadhold_resume`. It is read-only apart from pause/resume, and resumes anything
+it paused when the client disconnects.
+
 ## Pricing ladder
 
 The offer is simple:

@@ -33,6 +33,7 @@ struct OverviewView: View {
                     memoryTypeCard
                     memoryAppsCard
                     diskAppsCard
+                    securityCard
                 }
                 .frame(height: 188)
                 footer
@@ -337,8 +338,63 @@ struct OverviewView: View {
         )
     }
 
-    // MARK: - Insight cards
+    private var securityCard: some View {
+        let exposure = model.snapshot.exposure
+        let tint = !exposure.checked ? palette.ink2 : (exposure.score < 70 ? palette.red : palette.network)
+        let worst = exposure.findings.first
+        return InsightCard(
+            title: "Exposure",
+            tint: tint,
+            trailing: exposure.checked ? "\(exposure.score)/100" : "—"
+        ) {
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(exposure.checked ? "\(exposure.score)" : "—")
+                        .font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
+                    Text(exposure.checked ? exposure.grade : "auditing")
+                        .font(.system(size: 9)).foregroundStyle(.secondary)
+                    Spacer()
+                    if exposure.findings.contains(where: { $0.level == .critical }) {
+                        Text("RISK")
+                            .font(.system(size: 7.5, weight: .bold)).tracking(0.4)
+                            .foregroundStyle(palette.red)
+                            .padding(.horizontal, 5).padding(.vertical, 2)
+                            .background(palette.red.opacity(0.12), in: Capsule())
+                    }
+                }
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(exposure.credentialCount)").font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                        Text("credentials").font(.system(size: 8)).foregroundStyle(.tertiary)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(exposure.mcpServers.count)").font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                        Text("MCP").font(.system(size: 8)).foregroundStyle(.tertiary)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(exposure.leakCount)").font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                        Text("leaks").font(.system(size: 8)).foregroundStyle(.tertiary)
+                    }
+                    Spacer()
+                }
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(palette.line.opacity(0.5))
+                        Capsule().fill(tint)
+                            .frame(width: geo.size.width * CGFloat(max(0.04, Double(exposure.score) / 100)))
+                    }
+                }
+                .frame(height: 5)
+                Text(worst.map { "\($0.title)" }
+                     ?? (exposure.checked ? "Config, credentials, MCP servers and local logs checked." : "Reading agent config and local logs…"))
+                    .font(.system(size: 8.5)).foregroundStyle(.secondary).lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
 
+    // MARK: - Insight cards
     private var memoryTypeCard: some View {
         InsightCard(title: "Memory by Type", tint: palette.memory) {
             HStack(spacing: 12) {

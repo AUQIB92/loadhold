@@ -217,6 +217,39 @@ enum HealthEngine {
             ))
         }
 
+        // Wrap-up nudge: a real projection from local burn, not a countdown.
+        let dailyBudget = AppSettings.shared.agentDailyDollarLimit
+        let burnPerHour = s.tokenSessions.map(\.burnUSDPerHour).reduce(0, +)
+        if dailyBudget > 0, burnPerHour > 0.01 {
+            let remaining = dailyBudget - s.tokenTotals.cost
+            if remaining <= 0 {
+                findings.append(LoadholdFinding(
+                    title: "Agent spend is over today's budget",
+                    detail: "\(Fmt.money(s.tokenTotals.cost)) of \(Fmt.money(dailyBudget)) · the ledger updates every 45 s",
+                    symbol: "exclamationmark.octagon", severity: .critical, action: .open(.tokens)
+                ))
+            } else {
+                let hours = remaining / burnPerHour
+                if hours <= 1 {
+                    findings.append(LoadholdFinding(
+                        title: String(format: "Wrap-up window: %.0f min of budget left", hours * 60),
+                        detail: "Burn \(Fmt.money(burnPerHour))/h · \(Fmt.money(remaining)) of \(Fmt.money(dailyBudget)) remaining. Finish the current task or raise the budget in Settings.",
+                        symbol: "hourglass", severity: .warning, action: .open(.tokens)
+                    ))
+                }
+            }
+        }
+
+        // Exposure: one number, with the evidence behind it.
+        if s.exposure.checked, s.exposure.score < 70, let worst = s.exposure.findings.first {
+            score -= min(10, max(2, (70 - s.exposure.score) / 4))
+            findings.append(LoadholdFinding(
+                title: "Exposure \(s.exposure.score)/100: \(worst.title)",
+                detail: "\(s.exposure.credentialCount) credentials reachable · \(s.exposure.mcpServers.count) MCP servers · \(s.exposure.leakCount) leak signal(s).",
+                symbol: "shield.lefthalf.filled", severity: .warning, action: .open(.overview)
+            ))
+        }
+
         score = min(100, max(0, score))
 
         let verdict: String
