@@ -105,7 +105,7 @@ struct LicenseView: View {
                 Text("Everything is unlocked: cache guard, idle/swap parking, orphan reaper, quota pacer and invoice exports. The trial is local; Loadhold never phones home.")
                     .font(.system(size: 9.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Your 14-day trial has ended").font(.system(size: 13, weight: .semibold)).foregroundStyle(palette.red)
+                Text("This build is not licensed").font(.system(size: 13, weight: .semibold)).foregroundStyle(palette.red)
                 Text("Enter a license below to unlock Loadhold. Your local history, projects and settings are already on this Mac; activation does not upload anything.")
                     .font(.system(size: 9.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

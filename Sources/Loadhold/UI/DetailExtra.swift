@@ -1428,7 +1428,7 @@ struct SettingsView: View {
                                 Text(license.status).font(.system(size: 11, weight: .semibold))
                                 Text(license.isFoundingCopy
                                      ? "Open source · GPLv3 · no key needed"
-                                     : (license.isLicensed ? "Offline key · no account" : "14-day full-featured trial · local only"))
+                                     : (license.isLicensed ? "Offline key · no account" : "Open source · GPLv3"))
                                     .font(.system(size: 8.5)).foregroundStyle(.secondary)
                             }
                             Spacer()

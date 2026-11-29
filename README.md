@@ -117,7 +117,7 @@ The build is ad-hoc signed, so macOS may ask you to right-click → **Open** the
 
 ### License and signed builds
 
-Loadhold is **free software under GNU GPLv3** — see [`LICENSE`](LICENSE). You can read it, build it, change it and share it; if you distribute a modified build, it must stay under GPLv3.
+Loadhold is **free software under GNU GPLv3** — see [`LICENSE`](LICENSE). The source is at **[github.com/AUQIB92/loadhold](https://github.com/AUQIB92/loadhold)**. You can read it, build it, change it and share it; if you distribute a modified build, it must stay under GPLv3.
 
 The first **100 signed builds** are sent by email from **business@arwaalabs.com**. That is a convenience, not a license gate: after the first 100, build from source or wait for a signed/notarized build. The offline license verifier stays in the build for a future signed-build flow. Activation is local: the app verifies an HMAC-signed key, with no account, checkout SDK or license server. The development generator is:
 
