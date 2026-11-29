@@ -1,0 +1,17 @@
+
+*.dmg
+.DS_Store
+.build/
+.next/
+.video/
+build/
+build/AppIcon.iconset/
+dist/
+
+node_modules/
+rust/loadhold-tokens/target/
+docs/
+site/.video/
+web/out/
+web/deploy/*.zip
+web/tsconfig.tsbuildinfo

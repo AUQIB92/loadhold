@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loadhold — product tour</title>
+<style>
+  :root { color-scheme: dark; --ink:#f1f4f9; --muted:#98a2b5; --faint:#657089; --blue:#4b9aff; --green:#35d08d; --amber:#f0b44a; --red:#ff6b61; --line:rgba(255,255,255,.12); }
+  * { box-sizing: border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#05080f; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif; }
+  .stage { position:absolute; inset:0; overflow:hidden;
+    background:
+      radial-gradient(52% 70% at 18% 20%, rgba(10,108,255,.30), transparent 70%),
+      radial-gradient(44% 60% at 86% 78%, rgba(240,180,74,.12), transparent 70%),
+      radial-gradient(60% 50% at 60% 0%, rgba(124,77,255,.12), transparent 70%),
+      #05080f;
+  }
+  .grain { position:absolute; inset:0; opacity:.18; pointer-events:none;
+    background-image: radial-gradient(rgba(255,255,255,.35) .5px, transparent .5px);
+    background-size: 5px 5px; mix-blend-mode: soft-light;
+  }
+  .topbar { position:absolute; left:48px; right:48px; top:30px; display:flex; align-items:center; justify-content:space-between; z-index:5; color:var(--muted); font-size:11px; letter-spacing:.04em; }
+  .brand { display:flex; align-items:center; gap:9px; color:var(--ink); font-weight:700; letter-spacing:-.02em; font-size:14px; }
+  .brand img { width:24px; height:24px; border-radius:6px; }
+  .beta { border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:4px 9px; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+
+  .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; transition:opacity .55s ease; padding:56px 60px 170px; }
+  .scene.active { opacity:1; }
+  .scene.brand-scene { gap:18px; text-align:center; padding-bottom:72px; }
+  .brand-icon { width:112px; height:112px; border-radius:26px; box-shadow:0 30px 70px -20px rgba(10,108,255,.7); margin-bottom:10px; }
+  .brand-title { font-size:72px; letter-spacing:-.06em; line-height:1; font-weight:700; margin:0; }
+  .brand-sub { font-size:24px; color:var(--muted); margin:4px 0 0; letter-spacing:-.02em; }
+  .brand-tag { margin-top:22px; font-size:13px; color:var(--faint); }
+  .brand-tag b { color:var(--ink); font-weight:600; }
+  .end-title { font-size:58px; letter-spacing:-.055em; line-height:1.03; font-weight:700; margin:0; text-align:center; max-width:760px; }
+  .end-sub { color:var(--muted); font-size:18px; margin:16px 0 0; text-align:center; }
+  .end-url { color:var(--faint); font-size:12px; margin-top:26px; letter-spacing:.08em; }
+
+  .device { width:min(980px, 84vw); border:1px solid rgba(255,255,255,.16); border-radius:16px; overflow:hidden; background:#0b1220; box-shadow:0 60px 120px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.04); }
+  .device-bar { height:28px; background:#111a2b; border-bottom:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:6px; padding:0 10px; }
+  .device-bar i { width:9px; height:9px; border-radius:50%; display:block; }
+  .device-bar i:nth-child(1){background:#ff5f57}.device-bar i:nth-child(2){background:#febc2e}.device-bar i:nth-child(3){background:#28c840}
+  .device-bar span { margin-left:6px; color:#657089; font-size:8px; font-weight:600; }
+  .device img { width:100%; display:block; }
+  .device.tall img { max-height:570px; object-fit:contain; background:#f7f4ed; }
+
+  .caption { position:absolute; left:60px; bottom:46px; max-width:660px; z-index:6; }
+  .caption .kicker { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--blue); font-weight:700; margin-bottom:10px; }
+  .caption h2 { margin:0; font-size:36px; line-height:1.04; letter-spacing:-.045em; font-weight:700; }
+  .caption p { margin:9px 0 0; color:var(--muted); font-size:14px; }
+  .chips { position:absolute; right:60px; bottom:56px; display:flex; flex-direction:column; align-items:flex-end; gap:8px; z-index:6; }
+  .chip { background:rgba(15,22,36,.9); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:9px 12px; font-size:11px; color:var(--muted); backdrop-filter: blur(10px); display:flex; align-items:center; gap:8px; }
+  .chip b { color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; letter-spacing:-.03em; }
+  .chip .badge { font-size:8px; font-weight:800; letter-spacing:.08em; color:var(--red); background:rgba(255,107,97,.14); padding:3px 6px; border-radius:99px; }
+  .chip .badge.green { color:var(--green); background:rgba(53,208,141,.12); }
+  .chip .badge.blue { color:var(--blue); background:rgba(75,154,255,.14); }
+
+  .cursor { position:absolute; left:70%; top:60%; z-index:20; width:22px; height:22px; transition:left .8s cubic-bezier(.2,.7,.2,1), top .8s cubic-bezier(.2,.7,.2,1), transform .15s ease; filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)); pointer-events:none; }
+  .cursor svg { display:block; }
+  .cursor.click { transform:scale(.82); }
+  .cursor .ring { position:absolute; left:-14px; top:-14px; width:50px; height:50px; border-radius:50%; border:2px solid rgba(75,154,255,.7); opacity:0; }
+  .cursor.click .ring { animation:ring .5s ease-out; }
+  @keyframes ring { from {opacity:.9; transform:scale(.4)} to {opacity:0; transform:scale(1.2)} }
+
+  .progress { position:absolute; left:0; bottom:0; height:2px; background:linear-gradient(90deg,var(--blue),var(--green)); width:0; z-index:30; box-shadow:0 0 12px rgba(75,154,255,.7); }
+  .vignette { position:absolute; inset:0; pointer-events:none; box-shadow: inset 0 0 160px 40px rgba(0,0,0,.42); }
+
+  .typing { position:absolute; left:50%; top:120px; transform:translateX(-50%); width:520px; background:rgba(15,22,36,.92); border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:12px 14px; z-index:8; opacity:0; transition:opacity .4s; }
+  .typing.show { opacity:1; }
+  .typing small { display:block; font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-bottom:4px; }
+  .typing div { font-size:15px; color:var(--ink); }
+  .typing .caret { display:inline-block; width:1px; height:15px; background:var(--blue); vertical-align:-2px; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="grain"></div>
+  <div class="topbar">
+    <div class="brand"><img src="assets/img/icon.webp" alt="">Loadhold</div>
+    <span class="beta">Beta · macOS 26+</span>
+  </div>
+
+  <section class="scene brand-scene active" data-start="0" data-end="4.6">
+    <img class="brand-icon" src="assets/img/icon.webp" alt="">
+    <h1 class="brand-title">Loadhold</h1>
+    <p class="brand-sub">Know what your Mac is carrying.</p>
+    <div class="brand-tag">The <b>agent-era performance guard</b> for macOS.</div>
+  </section>
+
+  <section class="scene" data-start="4.6" data-end="12.4">
+    <div class="device"><div class="device-bar"><i></i><i></i><i></i><span>Loadhold — Overview</span></div><img src="assets/img/overview.webp" alt=""></div>
+    <div class="caption"><div class="kicker">01 · The score</div><h2>A score that shows its work.</h2><p>78/100. Claude is runaway at 12.4 GB. The finding names the cause and the number.</p></div>
+    <div class="chips"><div class="chip"><span class="badge">RUNAWAY</span><b>12.4 GB</b><span>risk 72/100</span></div><div class="chip"><span class="badge blue">REPLAY</span><span>5 events</span></div></div>
+  </section>
+
+  <section class="scene" data-start="12.4" data-end="22.0">
+    <div class="device"><div class="device-bar"><i></i><i></i><i></i><span>Loadhold — Agent Watch</span></div><img src="assets/img/agents.webp" alt=""></div>
+    <div class="caption"><div class="kicker">02 · The guard</div><h2>Watch the whole agent tree.</h2><p>Not one process. The session and everything it started: node, language servers, tests, browsers.</p></div>
+    <div class="chips"><div class="chip"><span class="badge">RUNAWAY</span><b>12.4 GB</b><span>· 3 children</span></div><div class="chip"><span class="badge green">BUDGET</span><span>8 GB memory cap</span></div></div>
+    <div class="cursor" data-cursor="1"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 3l7.5 18 2.2-7.2L21 11.5 4 3z" fill="#fff" stroke="#0b1220" stroke-width="1"/></svg><span class="ring"></span></div>
+  </section>
+
+  <section class="scene" data-start="22.0" data-end="31.0">
+    <div class="device tall"><div class="device-bar"><i></i><i></i><i></i><span>Loadhold — Safe stop</span></div><img src="assets/img/stop-preview.webp" alt=""></div>
+    <div class="caption"><div class="kicker">03 · The action</div><h2>See what stops before it stops.</h2><p>3 processes. 1 port. 12.4 GB freed. Pause is reversible; Force always asks.</p></div>
+    <div class="chips"><div class="chip"><span class="badge green">PAUSED</span><b>12.4 GB</b><span>held</span></div></div>
+    <div class="cursor" data-cursor="2"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 3l7.5 18 2.2-7.2L21 11.5 4 3z" fill="#fff" stroke="#0b1220" stroke-width="1"/></svg><span class="ring"></span></div>
+  </section>
+
+  <section class="scene" data-start="31.0" data-end="39.2">
+    <div class="device"><div class="device-bar"><i></i><i></i><i></i><span>Loadhold — Ask Loadhold</span></div><img src="assets/img/ask.webp" alt=""></div>
+    <div class="caption"><div class="kicker">04 · The answer</div><h2>Ask on-device. No cloud.</h2><p>Apple Intelligence reads local telemetry. The prompt never leaves the Mac.</p></div>
+    <div class="chips"><div class="chip"><span class="badge blue">ON-DEVICE</span><span>no account</span></div></div>
+  </section>
+
+  <section class="scene" data-start="39.2" data-end="46.2">
+    <div class="device"><div class="device-bar"><i></i><i></i><i></i><span>Loadhold — Project Ledger</span></div><img src="assets/img/ledger.webp" alt=""></div>
+    <div class="caption"><div class="kicker">05 · The money</div><h2>Cost by project.</h2><p>Memory, energy, estimated electricity and idle time — not another helper process.</p></div>
+    <div class="chips"><div class="chip"><span class="badge blue">TODAY</span><b>$0.012</b><span>energy</span></div><div class="chip"><span class="badge green">IDLE</span><span>marketing-site · 2h</span></div></div>
+  </section>
+
+  <section class="scene brand-scene" data-start="46.2" data-end="53.0">
+    <img class="brand-icon" src="assets/img/icon.webp" alt="">
+    <h2 class="end-title">Know what your Mac is carrying.</h2>
+    <p class="end-sub">Agent Watchdog · Project Ledger · Replay · Safe stop · Ask Loadhold</p>
+    <div class="end-url">loadhold.arwaalabs.com · free for the first 100</div>
+  </section>
+
+  <div class="vignette"></div>
+  <div class="progress" id="progress"></div>
+</div>
+<script>
+(() => {
+  const scenes = [...document.querySelectorAll(".scene")];
+  const cursors = [...document.querySelectorAll("[data-cursor]")];
+  const progress = document.getElementById("progress");
+  let started = performance.now();
+  let lastActive = -1;
+
+  function setScene(i) {
+    scenes.forEach((s, n) => s.classList.toggle("active", n === i));
+    cursors.forEach(c => { c.style.opacity = "0"; c.classList.remove("click"); });
+    if (i === 2) {
+      const c = document.querySelector('[data-cursor="1"]');
+      c.style.opacity = "1";
+      c.style.left = "38%"; c.style.top = "62%";
+      setTimeout(() => { c.style.left = "32%"; c.style.top = "57%"; }, 500);
+      setTimeout(() => c.classList.add("click"), 2600);
+    }
+    if (i === 3) {
+      const c = document.querySelector('[data-cursor="2"]');
+      c.style.opacity = "1";
+      c.style.left = "60%"; c.style.top = "76%";
+      setTimeout(() => { c.style.left = "12%"; c.style.top = "84%"; }, 600);
+      setTimeout(() => c.classList.add("click"), 2400);
+    }
+  }
+
+  function loop(now) {
+    const t = (now - started) / 1000;
+    let index = 0;
+    scenes.forEach((s, i) => {
+      if (t >= Number(s.dataset.start) && t < Number(s.dataset.end)) index = i;
+    });
+    if (index !== lastActive) { lastActive = index; setScene(index); }
+    progress.style.width = `${Math.min(100, (t / 53) * 100)}%`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://loadhold.arwaalabs.com/sitemap.xml

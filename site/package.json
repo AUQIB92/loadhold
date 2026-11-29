@@ -1,0 +1,11 @@
+{
+  "name": "loadhold-site",
+  "private": true,
+  "scripts": {
+    "build": "cd .. && node site/build.mjs",
+    "tour": "node record-tour.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

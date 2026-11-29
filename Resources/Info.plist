@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleExecutable</key><string>Loadhold</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIdentifier</key><string>com.arwaalabs.loadhold</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>Loadhold</string>
+    <key>CFBundleDisplayName</key><string>Loadhold</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSHumanReadableCopyright</key><string>Loadhold — GPLv3 free software by ArwaaLabs, built with SwiftUI and public macOS APIs. Not affiliated with Vitals.</string>
+    <key>NSLocationUsageDescription</key><string>Loadhold reads the Wi-Fi network name to label the network tab. The name never leaves the Mac.</string>
+    <key>NSLocationWhenInUseUsageDescription</key><string>Loadhold reads the Wi-Fi network name to label the network tab. The name never leaves the Mac.</string>
+    <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+    <key>LSMultipleInstancesProhibited</key><true/>
+</dict>
+</plist>
