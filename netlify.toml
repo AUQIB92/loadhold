@@ -36,3 +36,10 @@
   for = "/*.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# The DMG is a GitHub release asset; keep old direct links working and counted.
+[[redirects]]
+  from = "/download/Loadhold-1.0.dmg"
+  to = "https://github.com/AUQIB92/loadhold/releases/latest/download/Loadhold-1.0.dmg"
+  status = 302
+  force = true

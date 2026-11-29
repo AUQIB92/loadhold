@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import Reveal from "@/components/Reveal";
@@ -15,8 +14,14 @@ export const metadata: Metadata = {
 };
 
 function checksum() {
-  const file = path.join(process.cwd(), "public", "download", "Loadhold-1.0.dmg");
-  return createHash("sha256").update(readFileSync(file)).digest("hex");
+  // The DMG lives in the GitHub release, not in git. The committed .sha256
+  // file lets a fresh clone build the site without the 4 MB binary.
+  try {
+    const file = path.join(process.cwd(), "public", "download", "Loadhold-1.0.sha256");
+    const first = readFileSync(file, "utf8").trim().split(/\s+/)[0];
+    if (/^[a-f0-9]{64}$/i.test(first)) return first;
+  } catch {}
+  return "unavailable";
 }
 
 export default function DownloadPage() {

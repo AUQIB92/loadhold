@@ -26,6 +26,8 @@ npm start
 | `/pricing` | Free-for-everyone license and download |
 | `/download` | Direct DMG, checksum and first-launch notes |
 | `/about` | About Loadhold |
+| `/changelog` | Release notes with dates |
+| `/benchmark` | Measured footprint and how to reproduce it |
 | `/club` | The 30 GB Club: opt-in session autopsies and receipt |
 | `/privacy` | Local-only policy |
 | `/vs` | Comparison index |
@@ -63,9 +65,19 @@ download tracking.
 ## Download tracking
 
 Every `/api/download` click increments a Netlify Blobs counter and stores the
-last 200 events (timestamp, country, referrer, user agent; no IP). The download
-button points at `/api/download`, which records the event and redirects to
-`/download/Loadhold-1.0.dmg`.
+last 200 events (timestamp, country, referrer, user agent; no IP). Bots,
+prefetches and non-GET requests are ignored. The download button points at
+`/api/download`, which records the event and redirects to the DMG on GitHub
+Releases:
+
+```text
+https://github.com/AUQIB92/loadhold/releases/latest/download/Loadhold-1.0.dmg
+```
+
+The DMG is **not** committed. `package.sh` writes `dist/Loadhold-1.0.dmg`; upload
+it to the release with `gh release upload v1.0.0 dist/Loadhold-1.0.dmg`. The
+committed `public/download/Loadhold-1.0.sha256` supplies the checksum shown on
+the download page, so a fresh clone builds the site without the binary.
 
 Set a private stats key in Netlify:
 
@@ -79,8 +91,10 @@ Then read the count and recent events at:
 https://loadhold.netlify.app/api/downloads?key=YOUR_KEY&limit=50
 ```
 
-The public count is at `/api/download-count` and is shown on the website. If the key is not set, `/api/downloads` returns 404. The DMG stays directly
-available at `/download/Loadhold-1.0.dmg` as a fallback.
+The public, events-free count is at `/api/download-count` and is shown on the
+website. If the key is not set, `/api/downloads` returns 404. A direct request
+for `/download/Loadhold-1.0.dmg` is 302-redirected to the release by
+`netlify.toml`.
 
 **Manual drag-and-drop:** run `npm run build:static` and drag the **contents**
 of `web/out/` (not the repo, not the `out` folder itself) into Netlify Drop.
@@ -90,7 +104,7 @@ of `web/out/` (not the repo, not the `out` folder itself) into Netlify Drop.
 The offer is simple:
 
 - **Free** — every feature, no trial, no key, no limit.
-- **Delivery** — direct DMG download at `/download/Loadhold-1.0.dmg`.
+- **Delivery** — direct DMG from the GitHub release, counted at `/api/download`.
 - **Source** — GPLv3 at `github.com/AUQIB92/loadhold`.
 
 Edit `components/PricingLadder.tsx` and the copy in `app/pricing/page.tsx` and `app/page.tsx` together. There is no price, countdown, seat inventory or paid tier.

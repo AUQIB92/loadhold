@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Reveal from "@/components/Reveal";
+import { STAR_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Changelog",
+  description:
+    "Every change to Loadhold, in the open. The app is GPLv3; the site and the DMG ship from the same repository.",
+  alternates: { canonical: "/changelog" },
+};
+
+type Entry = {
+  version: string;
+  date: string;
+  title: string;
+  items: string[];
+};
+
+const entries: Entry[] = [
+  {
+    version: "1.0.0",
+    date: "29 November 2026",
+    title: "First public build",
+    items: [
+      "Agent Watchdog: runaway detection from the whole process tree, risk score, and Pause (SIGSTOP) → Stop (SIGTERM) → Force stop (SIGKILL) behind a dependency preview.",
+      "Loadhold Score with ranked findings: every point lost has a number, a cause and a next step.",
+      "Replayable timeline of ports opening, agents starting, pressure changes and spikes.",
+      "Ask Loadhold: Apple Intelligence on-device answers over local telemetry, with a deterministic rules fallback.",
+      "Token ledger: Claude, Codex and OpenCode sessions priced locally, burn rate, cache hit, session and daily budgets, opt-in pause at 100%.",
+      "Prompt-cache TTL guard, idle/swap auto-park with resume-all, orphan-helper reaper with safe-stop previews.",
+      "Project ledger with CPU, memory, energy, token cost and idle time; invoice-ready CSV/PDF chargeback.",
+      "Quota pacer with local 5-hour and weekly windows against user-entered caps.",
+      "Session receipt: a local PNG of the incident, copied to the clipboard and saved to Downloads.",
+      "GPLv3 source, signed DMG, offline license verifier retained for a future signed-build flow.",
+    ],
+  },
+];
+
+export default function ChangelogPage() {
+  return (
+    <main id="main">
+      <section className="page-hero">
+        <div className="shell">
+          <span className="eyebrow">Changelog</span>
+          <h1 className="display">What changed.</h1>
+          <p className="lede">
+            Loadhold ships from one public repository. Every build is listed here
+            with the date and the change. No silent updates, no telemetry.
+          </p>
+        </div>
+      </section>
+
+      <section className="page-section">
+        <div className="shell">          {entries.map((entry) => (
+            <Reveal key={entry.version}>
+              <article
+                className="info"
+                style={{
+                  padding: "26px 0",
+                  borderTop: "1px solid var(--line)",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    gap: 16,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <h2
+                    className="display"
+                    style={{ fontSize: "clamp(26px, 3vw, 34px)" }}
+                  >
+                    {entry.title}
+                  </h2>
+                  <span className="fine mono">
+                    {entry.version} · {entry.date}
+                  </span>
+                </div>
+                <ul style={{ marginTop: 16, paddingLeft: 18, color: "var(--ink-2)" }}>
+                  {entry.items.map((item) => (
+                    <li key={item} style={{ marginBottom: 8, maxWidth: "72ch" }}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="page-section">
+        <div className="shell prose">
+          <h2>How to follow along</h2>
+          <p>
+            The <a href={STAR_URL} target="_blank" rel="noreferrer">repository</a>{" "}
+            is the source of truth: commits, pull requests and issues. This page
+            marks the moments that changed the app.
+          </p>
+        </div>
+        <div className="shell hero-actions" style={{ marginTop: 24 }}>
+          <Link className="btn" href="/download">
+            Download free <span className="arrow">→</span>
+          </Link>
+          <Link className="btn ghost" href="/source">
+            Build from source
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}

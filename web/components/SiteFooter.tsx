@@ -42,6 +42,8 @@ export default function SiteFooter() {
           <div className="footer-col">
             <h3>Project</h3>
             <Link href="/about">About Loadhold</Link>
+            <Link href="/changelog">Changelog</Link>
+            <Link href="/benchmark">Benchmark</Link>
             <a href={`mailto:${CONTACT}`}>Contact</a>
             <Link href="/privacy">Privacy</Link>
             <Link href="/pricing#license">The offer</Link>
