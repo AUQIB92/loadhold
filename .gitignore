@@ -14,3 +14,4 @@ docs/
 site/.video/
 web/out/
 web/tsconfig.tsbuildinfo
+!web/public/download/Loadhold-1.0.dmg
