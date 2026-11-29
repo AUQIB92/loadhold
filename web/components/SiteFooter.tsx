@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ARWAA_URL, CONTACT } from "@/lib/site";
+import { CONTACT } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
@@ -9,11 +9,10 @@ export default function SiteFooter() {
           <div>
             <Link className="brand" href="/">
               <span className="brand-name">Loadhold</span>
-              <span className="brand-by">by ArwaaLabs</span>
             </Link>
             <p className="footer-note">
-              A local-first Mac guard for people who run coding agents. Built by
-              ArwaaLabs, an independent software studio.
+              A local-first Mac guard for people who run coding agents.
+              Free software under GPLv3.
             </p>
             <p className="footer-note mono">loadhold.arwaalabs.com</p>
           </div>
@@ -24,9 +23,9 @@ export default function SiteFooter() {
             <Link href="/#instrument">The instrument</Link>
             <Link href="/#receipt">The receipt</Link>
             <Link href="/club">The 30 GB Club</Link>
-            <Link href="/pricing">Free launch</Link>
+            <Link href="/pricing">Free</Link>
             <Link href="/source">Source (GPLv3)</Link>
-            <Link href="/download">Request a copy</Link>
+            <Link href="/download">Download</Link>
           </div>
           <div className="footer-col">
             <h3>Compare</h3>
@@ -38,8 +37,8 @@ export default function SiteFooter() {
             <Link href="/vs/macstats-lume">vs MacStats &amp; Lume</Link>
           </div>
           <div className="footer-col">
-            <h3>Company</h3>
-            <Link href="/about">About ArwaaLabs</Link>
+            <h3>Project</h3>
+            <Link href="/about">About Loadhold</Link>
             <a href={`mailto:${CONTACT}`}>Contact</a>
             <Link href="/privacy">Privacy</Link>
             <Link href="/pricing#license">The offer</Link>
@@ -49,8 +48,8 @@ export default function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>
-            © 2026 ArwaaLabs. Loadhold is free software under GPLv3. Not affiliated
-            with Vitals, Fore Studio, Apple, Anthropic or OpenAI.
+            © 2026 Loadhold contributors. Free software under GPLv3. Not
+            affiliated with Vitals, Fore Studio, Apple, Anthropic or OpenAI.
           </span>
           <span>No analytics, no cookies, no account.</span>
         </div>

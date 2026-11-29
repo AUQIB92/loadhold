@@ -6,7 +6,7 @@ import Reveal from "@/components/Reveal";
 export const metadata: Metadata = {
   title: "The 30 GB Club — post your worst agent session",
   description:
-    "An opt-in, privacy-safe gallery of real coding-agent sessions: the worst memory, the longest orphan, the most expensive project and the best save. From ArwaaLabs.",
+    "An opt-in, privacy-safe gallery of real coding-agent sessions: the worst memory, the longest orphan, the most expensive project and the best save.",
   alternates: { canonical: "/club" },
 };
 
@@ -22,7 +22,7 @@ export default function ClubPage() {
     <main id="main">
       <section className="page-hero">
         <div className="shell">
-          <span className="eyebrow">The 30 GB Club / from ArwaaLabs</span>
+          <span className="eyebrow">The 30 GB Club</span>
           <h1 className="display">Post your worst agent session.</h1>
           <p className="lede">
             A public, opt-in gallery of real agent sessions: the 30 GB leaks, the

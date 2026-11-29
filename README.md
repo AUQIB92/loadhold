@@ -109,25 +109,17 @@ The Rust helper (`rust/loadhold-tokens`) scans the large Claude/Codex JSONL logs
 dist/Loadhold-1.0.dmg
 ```
 
-This file is for manual delivery during the free launch: request a copy at
-business@arwaalabs.com and we attach it to the reply. It is not linked from the
-public site.
+This file is the free public download. It is served at
+`/download/Loadhold-1.0.dmg` on the site, and the same file is in `dist/` for
+release. The source is GPLv3.
 
 The build is ad-hoc signed, so macOS may ask you to right-click → **Open** the first time.
 
-### License and signed builds
+### License and download
 
 Loadhold is **free software under GNU GPLv3** — see [`LICENSE`](LICENSE). The source is at **[github.com/AUQIB92/loadhold](https://github.com/AUQIB92/loadhold)**. You can read it, build it, change it and share it; if you distribute a modified build, it must stay under GPLv3.
 
-The first **100 signed builds** are sent by email from **business@arwaalabs.com**. That is a convenience, not a license gate: after the first 100, build from source or wait for a signed/notarized build.
-
-To record a send and print the reply template:
-
-```bash
-./tools/send-copy.sh person@example.com
-```
-
-That increments `web/content/launch.json`. When it reaches 100, rebuild the site (`cd web && npm run build:static`) so it shows **No free copies left** and points at `/source`. The offline license verifier stays in the build for a future signed-build flow. Activation is local: the app verifies an HMAC-signed key, with no account, checkout SDK or license server. The development generator is:
+The signed build is **free to download for everyone**, with no 100-copy limit. The source is GPLv3; build it yourself if you prefer. The offline license verifier stays in the build for a future signed-build flow. Activation is local: the app verifies an HMAC-signed key, with no account, checkout SDK or license server. The development generator is:
 
 ```bash
 swift tools/licensegen.swift --tier personal --email you@example.com
@@ -175,7 +167,7 @@ Loadhold never fabricates a number. Where macOS does not expose a metric, the pa
 | Token cost + burn rate | local price table + token classes | Live estimate, editable |
 | 5-hour / weekly quota pace | sampled local token history + user caps | Local estimate, never vendor API |
 | Chargeback CSV/PDF | project ledger, date range, token + energy | Live export |
-| Open source | GPLv3, no key required | First 100 signed builds; offline verifier retained for a future signed-build flow |
+| Free | GPLv3, no key required | Free signed download and source; verifier retained for a future signed-build flow |
 | Prompt-cache TTL | Claude JSONL `usage.cache_creation` hints | Live, best effort |
 | Idle / swap parked RAM | agent tree activity + `vm.swapusage` | Live; pause is reversible, on by default |
 | Orphan groups | parentage, age, memory, ports | Live, preview before stop |

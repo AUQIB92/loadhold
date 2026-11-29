@@ -83,7 +83,7 @@ struct LicenseView: View {
             Divider().opacity(0.4)
             Text("Loadhold is free software under GNU GPLv3.")
                 .font(.system(size: 13, weight: .semibold))
-            Text("Read it, build it, change it, share it. The first 100 signed builds are sent by email from business@arwaalabs.com; after that, the source stays free.")
+            Text("Read it, build it, change it, share it. The signed DMG is free to download; there is no key, no limit and no account.")
                 .font(.system(size: 9.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text("No payment, no key, no account. If you distribute a modified build, it must stay GPLv3.")
                 .font(.system(size: 9)).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)

@@ -24,8 +24,7 @@ export default function SourcePage() {
           <p className="lede">
             Loadhold is free software under the GNU General Public License v3.
             The app, the telemetry readers and the Rust token accelerator are
-            open. Build it yourself, audit it, or use a signed build while the
-            first 100 last.
+            open. Build it yourself, audit it, or download the signed build.
           </p>
           <div className="hero-actions" style={{ marginTop: 26 }}>
             <a className="btn" href="https://github.com/AUQIB92/loadhold">
@@ -72,9 +71,9 @@ export default function SourcePage() {
 
           <h2>Signed builds</h2>
           <p>
-            The first 100 signed builds are sent by email from {CONTACT}. After
-            that, the source remains free; a signed, notarized build and support
-            may be offered as a convenience. The license does not gate the code.
+            The signed DMG is free for everyone. The source is GPLv3; a signed,
+            notarized build and support may be offered later as a convenience.
+            The license does not gate the code.
           </p>
         </div>
       </section>
@@ -82,7 +81,7 @@ export default function SourcePage() {
       <section className="page-section">
         <div className="shell hero-actions">
           <Link className="btn" href="/download">
-            Request a signed build
+            Download free
           </Link>
           <a className="btn ghost" href={`mailto:${CONTACT}`}>
             Ask a source question

@@ -34,6 +34,6 @@ The output is plain HTML/CSS/JS in `site/`. Point any static host at it. Before 
 1. Replace `https://loadhold.arwaalabs.com` in `site/build.mjs` with the real domain.
 2. Replace `hello@arwaalabs.com` in the pages if the address changes.
 3. Run `./site/build.sh`, then check `site/index.html`, `/vs/*`, `/demo.html` and `/download.html`.
-4. Loadhold is GPLv3 free software. The first 100 signed builds are sent by email; the source and build instructions are the permanent free path. No price is published.
+4. Loadhold is GPLv3 free software. The signed DMG is free to download; the source and build instructions are also free. No price is published.
 
 No analytics, no external fonts, no third-party scripts.

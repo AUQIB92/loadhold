@@ -8,7 +8,6 @@ import SessionTape from "@/components/SessionTape";
 import Simulator from "@/components/Simulator";
 import GuardConsole from "@/components/GuardConsole";
 import GuardrailGrid from "@/components/GuardrailGrid";
-import { FREE_LEFT, FREE_OPEN } from "@/lib/launch";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -23,11 +22,11 @@ const faqs = [
   },
   {
     q: "What does Loadhold cost?",
-    a: "It is free for the first 100 users. Email business@arwaalabs.com and we will send the app to that address. No price is published during this launch; copies already sent stay free. There is no subscription, no account and no license server.",
+    a: "Nothing. Loadhold is completely free and open source under GPLv3. Download the signed DMG or build it yourself. There is no subscription, no account, no trial and no license server.",
   },
   {
     q: "Is Loadhold open source?",
-    a: "Yes. Loadhold is free software under GNU GPLv3. The SwiftUI app, the telemetry readers and the Rust token accelerator are open; you can read, build and share it. The first 100 signed builds are a convenience, not a license gate.",
+    a: "Yes. Loadhold is free software under GNU GPLv3. The SwiftUI app, the telemetry readers and the Rust token accelerator are open; you can read, build and share it. There is no paid tier or 100-copy limit.",
   },
   {
     q: "Does it send anything to a server?",
@@ -50,8 +49,8 @@ const faqs = [
     a: "Not yet. Fan writes and per-app audio need a privileged helper or an audio tap. Loadhold reads fans and sensors and says when a value is unavailable instead of inventing one. Sleep and thermal guards are on the roadmap.",
   },
   {
-    q: "Who is ArwaaLabs?",
-    a: "ArwaaLabs is an independent software studio. It builds small, local-first tools for people who run AI on their own machines. Loadhold is its Mac product. Loadhold is not affiliated with Apple, Anthropic, OpenAI, Vitals or Fore Studio.",
+    q: "Who makes Loadhold?",
+    a: "Loadhold is an independent, local-first project. It is not affiliated with Apple, Anthropic, OpenAI, Vitals or Fore Studio.",
   },
 ];
 
@@ -62,7 +61,7 @@ export default function Home() {
         <section className="hero">
           <div className="shell hero-grid">
             <div>
-              <span className="eyebrow">{FREE_OPEN ? "Loadhold 1.0 · free for the first 100" : "Loadhold 1.0 · open source GPLv3"}</span>
+              <span className="eyebrow">Loadhold 1.0 · free and open source</span>
               <h1 className="display">
                 Your agent ate <em>30 GB.</em>
                 <br />
@@ -78,8 +77,8 @@ export default function Home() {
                 project usage for invoice-ready chargeback.
               </p>
               <div className="hero-actions">
-                <Link className="btn" href={FREE_OPEN ? "/download" : "/source"}>
-                  {FREE_OPEN ? "Request a free copy" : "Build from source"} <span className="arrow">→</span>
+                <Link className="btn" href="/download">
+                  Download free <span className="arrow">→</span>
                 </Link>
                 <Link className="btn ghost" href="#guardrails">
                   See the guardrails
@@ -406,7 +405,7 @@ export default function Home() {
                   Enter the 30 GB Club <span className="arrow">→</span>
                 </Link>
                 <Link className="btn ghost" href="/download">
-                  Request a free copy
+                  Download free
                 </Link>
               </div>
             </Reveal>
@@ -485,25 +484,25 @@ export default function Home() {
           <Reveal className="shell pricing-head">
             <div>
               <span className="eyebrow">08 / Free launch</span>
-              <h2 className="display">{FREE_OPEN ? "Free for the first 100." : "No free copies left."}</h2>
+              <h2 className="display">Free for everyone.</h2>
             </div>
             <p className="lede">
-              {FREE_OPEN
-                ? `Every feature, no payment, no key. ${FREE_LEFT} signed builds left. Email business@arwaalabs.com and we send the DMG to that address.`
-                : "The first 100 signed builds are gone. The GPLv3 source is still free; build it yourself or join the waitlist for the next signed build."}
+              Every feature, no payment, no key, no limit. Download the signed DMG
+              or build it yourself. No subscription, no account, no license
+              server.
             </p>
           </Reveal>
           <div className="shell">
             <Reveal className="pricing-promise">
-              <span><b>{FREE_OPEN ? FREE_LEFT : 0}</b> signed builds left</span>
-              <span><b>GPLv3</b> free software</span>
-              <span><b>Email</b> to request</span>
+              <span><b>Free</b> every feature</span>
+              <span><b>GPLv3</b> source</span>
               <span><b>0</b> subscriptions</span>
+              <span><b>No</b> account</span>
             </Reveal>
             <Reveal>
               <PricingLadder />
               <p className="fine" style={{ marginTop: 14 }}>
-                <Link href="/pricing#license">Read the offer in plain words →</Link>
+                <Link href="/pricing#license">Read the license in plain words →</Link>
               </p>
             </Reveal>
           </div>
@@ -588,7 +587,7 @@ export default function Home() {
                       <td className="project">Price</td>
                       <td>Included</td>
                       <td>$29–49 once</td>
-                      <td className="loadhold-col">Free for the first 100</td>
+                      <td className="loadhold-col">Free</td>
                     </tr>
                   </tbody>
                 </table>
@@ -609,21 +608,21 @@ export default function Home() {
         <section className="section about-band" id="about">
           <div className="shell about-grid">
             <Reveal>
-              <span className="eyebrow">10 / From ArwaaLabs</span>
+              <span className="eyebrow">10 / Independent</span>
               <h2 className="display">
-                A small studio for local-first tools.
+                A small project for local-first tools.
               </h2>
             </Reveal>
             <Reveal className="about-copy">
               <p>
-                ArwaaLabs is an independent software studio. We build small,
-                local-first tools for people who run AI on their own machines:
-                tools that respect the machine, the data and the person using it.
+                Loadhold is an independent, local-first project. It builds a
+                small tool for people who run AI on their own machines: a tool
+                that respects the machine, the data and the person using it.
               </p>
               <p>
-                Loadhold is our Mac performance guard. It is not a growth product,
-                a subscription or a dashboard. It is one careful instrument for
-                the moment an agent starts eating the laptop.
+                It is not a growth product, a subscription or a dashboard. It is
+                one careful instrument for the moment an agent starts eating the
+                laptop.
               </p>
               <div className="about-wordmark">
                 Arwaa<span>Labs</span>
@@ -674,20 +673,20 @@ export default function Home() {
             />
             <h2 className="display">Know what your Mac is carrying.</h2>
             <p>
-              Request a free copy, run an agent, and watch Loadhold catch the
+              Download it free, run an agent, and watch Loadhold catch the
               cache expiry, the swap climb and the bill before they become a bad
               afternoon.
             </p>
             <div className="hero-actions">
-              <Link className="btn" href={FREE_OPEN ? "/download" : "/source"}>
-                {FREE_OPEN ? "Request a free copy" : "Build from source"} <span className="arrow">→</span>
+              <Link className="btn" href="/download">
+                Download free <span className="arrow">→</span>
               </Link>
               <Link className="btn ghost" href="/pricing">
-                Read the offer
+                Read the license
               </Link>
             </div>
             <p className="fine">
-              {FREE_OPEN ? "Free signed builds for the first 100" : "GPLv3 source · free forever"} · macOS 26+ · Apple silicon · From ArwaaLabs
+              Free and open source · macOS 26+ · Apple silicon
             </p>
           </div>
         </section>

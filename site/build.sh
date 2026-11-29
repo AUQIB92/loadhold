@@ -27,8 +27,11 @@ for size in (1400, 800):
                     "-o",f"assets/img/shortcuts{'' if size==1400 else '-800'}.webp"],check=True)
 PY
 
-# 2. Pages, sitemap, social card and tour. The DMG is delivered by email
-# during the free launch and is not published here.
+# 2. The free download.
+mkdir -p assets/download
+cp -f ../dist/Loadhold-1.0.dmg assets/download/Loadhold-1.0.dmg
+
+# 3. Pages, sitemap, social card and tour.
 cd ..
 node site/build.mjs
 cd site

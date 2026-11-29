@@ -21,7 +21,7 @@ export const comparisons: Comparison[] = [
     intro: "Vitals is the closest comparison, and the app that started this study. It is a mature, signed, paid monitor that groups helpers under apps and remembers what happened. Loadhold is a smaller beta with a sharper job: guard the agent sessions that now dominate a developer's Mac.",
     verdict: "",
     rows: [
-      ["Price", "$29–49 one-time depending on tier; varies by launch/store", "Free for the first 100"],
+      ["Price", "$29–49 one-time depending on tier; varies by launch/store", "Free"],
       ["Source", "Closed", "GPLv3 open source"],
       ["Maturity", "Signed, notarized, shipping updates", "Beta; ad-hoc signed; notarization next"],
       ["macOS", "macOS 15+", "macOS 26+ (on-device assistant)"],
@@ -72,7 +72,7 @@ export const comparisons: Comparison[] = [
     intro: "iStat Menus is the category benchmark: every sensor, fan control, weather, clocks and a decade of polish. It is a menu-bar monitor. Loadhold is a window-first guard for agent-heavy work.",
     verdict: "Keep iStat Menus if you want every sensor and fan curve. Add Loadhold if your Mac is now running agents and you need to know which session is eating it and what is safe to stop.",
     rows: [
-      ["Price", "$11.99 one-time (family $14.99)", "Free for the first 100"],
+      ["Price", "$11.99 one-time (family $14.99)", "Free"],
       ["Primary shape", "Menu bar + dropdowns", "Window + menu bar score"],
       ["Sensors", "Deepest coverage; every probe it can read", "CPU, GPU, SSD, battery, fans (read-only)"],
       ["Fan control", "Yes", "No"],
@@ -100,7 +100,7 @@ export const comparisons: Comparison[] = [
     intro: "Stats is the free, open-source default for menu-bar metrics: CPU, GPU, memory, disk, network, battery, sensors, Bluetooth. It is excellent at showing numbers. Loadhold is trying to answer a different question and act on it.",
     verdict: "If you want free menu-bar graphs, use Stats and keep it. If you want to know why a coding agent is hurting the Mac and what is safe to stop, Loadhold is the different tool.",
     rows: [
-      ["Price", "Free, MIT", "Free for the first 100"],
+      ["Price", "Free, MIT", "Free"],
       ["Source", "Open source, community-maintained", "GPLv3 open source"],
       ["Menu bar", "Strong module system", "Score/CPU/memory/network/battery/temp"],
       ["Sensors", "Yes, including temperature/voltage/power", "Temperatures + fans; no voltage/power rails"],
@@ -128,7 +128,7 @@ export const comparisons: Comparison[] = [
     intro: "Activity Monitor is already on every Mac and is the right place to sample a process, take a spindump or see every PID. Loadhold does not replace its process truth; it replaces the hunt.",
     verdict: "Keep Activity Monitor for a one-off forensic look. Use Loadhold for the daily question: which app, project or agent is responsible, what changed, and what can I safely stop?",
     rows: [
-      ["Price", "Included with macOS", "Free for the first 100"],
+      ["Price", "Included with macOS", "Free"],
       ["Process list", "Every process, every user", "App/project/session grouping + inspector"],
       ["Menu bar", "No (Dock graph only)", "Score or any metric"],
       ["History", "Live graphs, minimal", "Event replay + raw history"],
@@ -154,7 +154,7 @@ export const comparisons: Comparison[] = [
     intro: "MacStats Pro ($14.99) sells plain-English AI explanations and anomaly detection. Lume (free, $9.99 Pro) sells a daily health score, sleep report and network diagnosis. Both prove buyers want answers, not more numbers. Loadhold's answer is narrower and more actionable: the agent era.",
     verdict: "If you want a lightweight daily health score with sleep and network detail, Lume or MacStats may be enough. If the thing hurting your Mac is a coding agent and its dev stack, Loadhold is built for that.",
     rows: [
-      ["Price", "MacStats free/$14.99 Pro; Lume free/$9.99 Pro", "Free for the first 100"],
+      ["Price", "MacStats free/$14.99 Pro; Lume free/$9.99 Pro", "Free"],
       ["Explanation", "MacStats Pro, AI explanations (sends process name/coarse metrics)", "On-device, local telemetry"],
       ["Health score", "MacStats anomaly detection; Lume daily score by category", "Loadhold score with evidence and named cause"],
       ["Agent guard", "No", "Yes"],

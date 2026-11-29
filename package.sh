@@ -18,6 +18,9 @@ hdiutil create \
   "dist/Loadhold-1.0.dmg" >/dev/null
 
 ditto -c -k --keepParent "$APP" "dist/Loadhold-1.0.zip"
+mkdir -p "site/assets/download" "web/public/download"
+cp "dist/Loadhold-1.0.dmg" "site/assets/download/Loadhold-1.0.dmg"
+cp "dist/Loadhold-1.0.dmg" "web/public/download/Loadhold-1.0.dmg"
 
-echo "Packaged dist/Loadhold-1.0.dmg (for manual email delivery)"
+echo "Packaged dist/Loadhold-1.0.dmg"
 shasum -a 256 "dist/Loadhold-1.0.dmg"

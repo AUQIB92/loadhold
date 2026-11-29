@@ -8,7 +8,7 @@ export default function NotFound() {
           <span className="eyebrow">404 / off the bench</span>
           <h1 className="display">Nothing on this bench.</h1>
           <p className="lede">
-            The page is missing. The app, the free launch and the load rig are
+            The page is missing. The app, the free download and the load rig are
             still where they should be.
           </p>
           <div className="hero-actions" style={{ marginTop: 26 }}>
@@ -16,7 +16,7 @@ export default function NotFound() {
               Back to Loadhold <span className="arrow">→</span>
             </Link>
             <Link className="btn ghost" href="/pricing">
-              Read the offer
+              Read the license
             </Link>
           </div>
         </div>

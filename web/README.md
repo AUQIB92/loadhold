@@ -1,6 +1,6 @@
 # Loadhold web (Next.js)
 
-The product site for **Loadhold — by ArwaaLabs**. Next.js 16 (App Router), React 19, hand-written CSS. No UI framework, no analytics, no third-party fonts.
+The product site for **Loadhold**. Next.js 16 (App Router), React 19, hand-written CSS. No UI framework, no analytics, no third-party fonts.
 
 The older static site in `../site` is kept as an archive and as the generator for the isometric load rig and app screenshots. The Next app is the site to deploy.
 
@@ -22,10 +22,10 @@ npm start
 
 | Route | Purpose |
 |---|---|
-| `/` | Product story: failure, features, guard, ledger, load rig, keyboard, pricing, compare, ArwaaLabs, FAQ |
-| `/pricing` | Free-for-the-first-100 offer and request steps |
-| `/download` | Request steps, what to include and first-launch notes |
-| `/about` | ArwaaLabs, the studio behind Loadhold |
+| `/` | Product story: failure, features, guard, ledger, load rig, keyboard, pricing, compare, FAQ |
+| `/pricing` | Free-for-everyone license and download |
+| `/download` | Direct DMG, checksum and first-launch notes |
+| `/about` | About Loadhold |
 | `/club` | The 30 GB Club: opt-in session autopsies and receipt |
 | `/privacy` | Local-only policy |
 | `/vs` | Comparison index |
@@ -55,7 +55,7 @@ Target: **https://loadhold.arwaalabs.com**
 6. Redeploy. Check `/`, `/pricing`, `/download`, `/vs/vitals`, `/sitemap.xml`, `/robots.txt` and the OG image.
 7. If `loadhold.app` is registered, 308-redirect it to the subdomain so there is one canonical product site.
 
-The domain and email are the only ArwaaLabs-specific settings. The site is portable to any host.
+The domain and email are the only deployment-specific settings. The site is portable to any host.
 
 ## Deploy to Netlify
 
@@ -87,13 +87,13 @@ of `web/out/` (not the repo, not the `out` folder itself) into Netlify Drop.
 
 ## Pricing ladder
 
-The offer is:
+The offer is simple:
 
-- **Founding copy** — free for the first 100 users.
-- **Delivery** — request at business@arwaalabs.com; the DMG is sent to that email.
-- **Trial** — 14 days, full-featured.
+- **Free** — every feature, no trial, no key, no limit.
+- **Delivery** — direct DMG download at `/download/Loadhold-1.0.dmg`.
+- **Source** — GPLv3 at `github.com/AUQIB92/loadhold`.
 
-Edit `components/PricingLadder.tsx` and the copy in `app/pricing/page.tsx` and `app/page.tsx` together. The JSON-LD offer list is in `app/layout.tsx`. Do not add a fake countdown or live seat inventory. The public CTAs are request-by-email; the DMG is not hosted on the public site.
+Edit `components/PricingLadder.tsx` and the copy in `app/pricing/page.tsx` and `app/page.tsx` together. There is no price, countdown, seat inventory or paid tier.
 
 ## Assets and the load rig
 
@@ -116,6 +116,6 @@ The site is deliberately editorial, not a SaaS template:
 - Serif display, system sans body, mono labels and numbers.
 - Real app screenshots and real sources; the simulator and load rig are labeled.
 - No fake testimonials, user counts, logos or urgency.
-- The free launch is labeled clearly, and no price is published during the first 100.
+- The app is free for everyone, and no price is published.
 
 Launch and marketing plan: `../docs/DISTRIBUTION.md`.

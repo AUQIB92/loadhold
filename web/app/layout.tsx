@@ -4,20 +4,20 @@ import "./iso.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollProgress from "@/components/ScrollProgress";
-import { ARWAA_URL, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "Loadhold — the local guard for coding agents",
-    template: "%s — Loadhold by ArwaaLabs",
+    template: "%s — Loadhold",
   },
   description:
-    "Loadhold protects the prompt cache, swap, quota and project cost for people who run coding agents. Free for the first 100 users; request a copy at business@arwaalabs.com.",
+    "Loadhold protects the prompt cache, swap, quota and project cost for people who run coding agents. Completely free and open source under GPLv3.",
   applicationName: "Loadhold",
-  authors: [{ name: "ArwaaLabs", url: ARWAA_URL }],
-  creator: "ArwaaLabs",
-  publisher: "ArwaaLabs",
+  authors: [{ name: "Loadhold contributors" }],
+  creator: "Loadhold",
+  publisher: "Loadhold",
   category: "technology",
   keywords: [
     "macOS performance",
@@ -26,23 +26,22 @@ export const metadata: Metadata = {
     "agent watchdog",
     "Mac monitor",
     "Activity Monitor alternative",
-    "ArwaaLabs",
   ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    siteName: "Loadhold by ArwaaLabs",
+    siteName: "Loadhold",
     title: "Loadhold — the local guard for coding agents",
     description:
-      "Cache TTL countdown, idle/swap parking, orphan cleanup, quota pacing and invoice-ready chargeback. Free for the first 100 users.",
+      "Cache TTL countdown, idle/swap parking, orphan cleanup, quota pacing and invoice-ready chargeback. Completely free and open source.",
     url: "/",
-    images: [{ url: "/img/og.png", width: 1200, height: 630, alt: "Loadhold by ArwaaLabs" }],
+    images: [{ url: "/img/og.png", width: 1200, height: 630, alt: "Loadhold" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Loadhold — the local guard for coding agents",
     description:
-      "Free for the first 100 users. Request a copy at business@arwaalabs.com. No account, no license server.",
+      "Completely free and open source under GPLv3. No account, no license server.",
     images: ["/img/og.png"],
   },
   icons: { icon: "/img/icon.png", apple: "/img/icon.png" },
@@ -51,27 +50,14 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#arwaalabs`,
-      name: "ArwaaLabs",
-      url: ARWAA_URL,
-      description:
-        "An independent software studio building local-first tools for people who run AI on their own machines.",
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "Loadhold",
-      applicationCategory: "UtilitiesApplication",
-      operatingSystem: "macOS 26",
-      softwareVersion: "1.0",
-      publisher: { "@id": `${SITE_URL}/#arwaalabs` },
-      description:
-        "A local-first Mac performance guard for people who run coding agents: runaway detection, budgets, project cost and safe stop. Free for the first 100 users.",
-      downloadUrl: `${SITE_URL}/download/`,
-    },
-  ],
+  "@type": "SoftwareApplication",
+  name: "Loadhold",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "macOS 26",
+  softwareVersion: "1.0",
+  description:
+    "A local-first Mac performance guard for people who run coding agents: runaway detection, budgets, project cost and safe stop. Completely free and open source.",
+  downloadUrl: `${SITE_URL}/download/`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -15,7 +15,7 @@
     <key>LSMinimumSystemVersion</key><string>26.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSHumanReadableCopyright</key><string>Loadhold — GPLv3 free software by ArwaaLabs, built with SwiftUI and public macOS APIs. Not affiliated with Vitals.</string>
+    <key>NSHumanReadableCopyright</key><string>Loadhold — GPLv3 free software, built with SwiftUI and public macOS APIs. Not affiliated with Vitals.</string>
     <key>NSLocationUsageDescription</key><string>Loadhold reads the Wi-Fi network name to label the network tab. The name never leaves the Mac.</string>
     <key>NSLocationWhenInUseUsageDescription</key><string>Loadhold reads the Wi-Fi network name to label the network tab. The name never leaves the Mac.</string>
     <key>NSSupportsAutomaticGraphicsSwitching</key><true/>

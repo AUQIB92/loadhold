@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FREE_OPEN } from "@/lib/launch";
 
 const links = [
   { label: "Guardrails", href: "/#guardrails" },
   { label: "How it works", href: "/#guard" },
   { label: "Instrument", href: "/#instrument" },
   { label: "Compare", href: "/#compare" },
-  { label: "Free launch", href: "/pricing" },
+  { label: "Free", href: "/pricing" },
   { label: "Source", href: "/source" },
   { label: "FAQ", href: "/#faq" },
 ];
@@ -37,7 +36,6 @@ export default function SiteHeader() {
       <div className="shell nav">
         <Link className="brand" href="/" onClick={() => setOpen(false)}>
           <span className="brand-name">Loadhold</span>
-          <span className="brand-by">by ArwaaLabs</span>
         </Link>
         <nav className="nav-links" aria-label="Main">
           {links.map((link) => (
@@ -51,8 +49,8 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="nav-end">
-          <Link className="btn small" href={FREE_OPEN ? "/download" : "/source"}>
-            {FREE_OPEN ? "Get it free" : "Build from source"} <span className="arrow">→</span>
+          <Link className="btn small" href="/download">
+            Download free <span className="arrow">→</span>
           </Link>
           <button
             className="menu-btn"
@@ -71,8 +69,8 @@ export default function SiteHeader() {
             {link.label}
           </Link>
         ))}
-        <Link href={FREE_OPEN ? "/download" : "/source"} onClick={() => setOpen(false)}>
-          {FREE_OPEN ? "Request a free copy" : "Build from source"}
+        <Link href="/download" onClick={() => setOpen(false)}>
+          Download free
         </Link>
       </nav>
     </header>

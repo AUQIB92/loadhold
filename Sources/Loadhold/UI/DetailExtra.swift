@@ -1437,7 +1437,7 @@ struct SettingsView: View {
                             }
                         }
                         Text(license.isFoundingCopy
-                             ? "Loadhold is GPLv3 free software. Build it from source or request a signed build at business@arwaalabs.com."
+                             ? "Loadhold is GPLv3 free software. Download the signed build or build it from source."
                              : "Loadhold never contacts a license server. A signed key is verified on this Mac; Personal includes up to 3 Macs, Studio up to 5 seats.")
                             .font(.system(size: 8.5)).foregroundStyle(.tertiary)
                             .fixedSize(horizontal: false, vertical: true)

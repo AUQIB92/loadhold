@@ -5,7 +5,7 @@ import { CONTACT } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Privacy — local only, no analytics",
   description:
-    "What Loadhold reads, stores and never sends. No account, no analytics, no cloud. A product of ArwaaLabs.",
+    "What Loadhold reads, stores and never sends. No account, no analytics, no cloud.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <main id="main">
       <section className="page-hero">
         <div className="shell">
-          <span className="eyebrow">Privacy / from ArwaaLabs</span>
+          <span className="eyebrow">Privacy</span>
           <h1 className="display">Local is the feature.</h1>
           <p className="lede">
             Loadhold is a Mac performance app with no account, no analytics and no
@@ -103,10 +103,10 @@ export default function PrivacyPage() {
       <section className="page-section">
         <div className="shell hero-actions">
           <Link className="btn" href="/download">
-            Request a free copy <span className="arrow">→</span>
+            Download free <span className="arrow">→</span>
           </Link>
           <Link className="btn ghost" href="/about">
-            About ArwaaLabs
+            About Loadhold
           </Link>
         </div>
       </section>

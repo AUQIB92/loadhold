@@ -1,17 +1,14 @@
 import Link from "next/link";
-import { requestMailto, REQUEST_LABEL } from "@/lib/site";
-import { FREE_LABEL, FREE_OPEN } from "@/lib/launch";
+import { DMG, DOWNLOAD_LABEL } from "@/lib/site";
 
-const plans = [
+const cards = [
   {
-    name: FREE_OPEN ? "Founding copy" : "Signed build closed",
-    kicker: FREE_OPEN ? "Free launch" : "No free copies left",
-    badge: FREE_OPEN ? "First 100" : "GPLv3",
-    price: FREE_OPEN ? "Free" : "Build it",
-    seats: FREE_OPEN ? FREE_LABEL : "from source, free forever",
-    blurb: FREE_OPEN
-      ? "Every feature, unlocked. No payment, no key, no account."
-      : "The first 100 signed builds are gone. The source is GPLv3 and free to build.",
+    name: "Loadhold 1.0",
+    kicker: "Complete app",
+    badge: "Free",
+    price: "Free",
+    seats: "macOS 26+ · Apple silicon",
+    blurb: "Every feature, no payment, no key, no account. Download the signed DMG and run it.",
     features: [
       "Cache-expiry countdown and /compact prompt",
       "Idle and swap-pressure parking with resume-all",
@@ -20,13 +17,9 @@ const plans = [
       "Project ledger and CSV/PDF chargeback",
       "Agent Watchdog, safe stop, replay, Ask Loadhold",
     ],
-    cta: FREE_OPEN
-      ? { label: REQUEST_LABEL, href: requestMailto() }
-      : { label: "Build from source", href: "/source" },
+    cta: { label: DOWNLOAD_LABEL, href: DMG, download: true },
     primary: true,
-    fine: FREE_OPEN
-      ? "We count the first 100 signed builds by hand from the inbox."
-      : "No license server, no account, no price gate. GPLv3.",
+    fine: "Ad-hoc signed. Free forever. No license server.",
   },
   {
     name: "Open source",
@@ -34,7 +27,7 @@ const plans = [
     badge: "Free software",
     price: "GPLv3",
     seats: "read it, build it, share it",
-    blurb: "The whole app is free software. Read the code before you run it, build it yourself, or use a signed build while they last.",
+    blurb: "The whole app is free software. Audit it, build it yourself, or use the signed DMG.",
     features: [
       "SwiftUI app, telemetry readers and scoring engine",
       "Rust token accelerator and CLI",
@@ -52,40 +45,44 @@ export default function PricingLadder() {
   return (
     <>
       <div className="plan-grid">
-        {plans.map((plan) => (
-          <article className={`plan-card${plan.primary ? " primary" : ""}`} key={plan.name}>
+        {cards.map((card) => (
+          <article className={`plan-card${card.primary ? " primary" : ""}`} key={card.name}>
             <div className="plan-top">
-              <span className="eyebrow">{plan.kicker}</span>
-              <span className="plan-badge">{plan.badge}</span>
+              <span className="eyebrow">{card.kicker}</span>
+              <span className="plan-badge">{card.badge}</span>
             </div>
-            <h3>{plan.name}</h3>
-            <p className="plan-blurb">{plan.blurb}</p>
+            <h3>{card.name}</h3>
+            <p className="plan-blurb">{card.blurb}</p>
             <div className="plan-price">
-              {plan.price}
-              <small>{plan.seats}</small>
+              {card.price}
+              <small>{card.seats}</small>
             </div>
             <ul className="plan-features">
-              {plan.features.map((feature) => (
+              {card.features.map((feature) => (
                 <li key={feature}>{feature}</li>
               ))}
             </ul>
-            {plan.cta.href.startsWith("/") ? (
-              <Link className={`btn${plan.primary ? "" : " ghost"}`} href={plan.cta.href}>
-                {plan.cta.label} <span className="arrow">→</span>
+            {card.cta.href.startsWith("/") && !("download" in card.cta) ? (
+              <Link className={`btn${card.primary ? "" : " ghost"}`} href={card.cta.href}>
+                {card.cta.label} <span className="arrow">→</span>
               </Link>
             ) : (
-              <a className={`btn${plan.primary ? "" : " ghost"}`} href={plan.cta.href}>
-                {plan.cta.label} <span className="arrow">→</span>
+              <a
+                className={`btn${card.primary ? "" : " ghost"}`}
+                href={card.cta.href}
+                {...("download" in card.cta ? { download: true } : {})}
+              >
+                {card.cta.label} <span className="arrow">→</span>
               </a>
             )}
-            <p className="plan-fine">{plan.fine}</p>
+            <p className="plan-fine">{card.fine}</p>
           </article>
         ))}
       </div>
       <div className="pricing-foot">
-        <span>Free software under GPLv3 · no account · no subscription.</span>
+        <span>Free for everyone · GPLv3 · no account · no subscription.</span>
         <span>
-          Prefer the details? <Link href="/download">Read the request steps →</Link>
+          Read the license at <Link href="/LICENSE.txt">/LICENSE.txt</Link>.
         </span>
       </div>
     </>

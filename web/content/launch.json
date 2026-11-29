@@ -1,5 +1,0 @@
-{
-  "total": 100,
-  "claimed": 0,
-  "note": "Bump claimed when a signed build is sent. Rebuild the site to update the counter. The source stays GPLv3 even when the signed-build offer closes."
-}

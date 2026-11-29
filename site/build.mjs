@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const SITE = "https://loadhold.arwaalabs.com";
@@ -86,11 +87,11 @@ function footer() {
       <div>
         <a class="brand" href="/"><img src="/assets/img/icon.webp" alt="" width="24" height="24">Loadhold</a>
         <p>Know what your Mac is carrying. A local-first performance guard for people who run coding agents.</p>
-        <p class="fine">free for the first 100 · macOS 26+ · Apple silicon</p>
+        <p class="fine">completely free · macOS 26+ · Apple silicon</p>
       </div>
       <div class="footer-col"><h4>Product</h4><a href="/#features">Guardrails</a><a href="/demo.html">Demo</a><a href="/#pricing">Pricing</a><a href="/download.html">Download</a></div>
       <div class="footer-col"><h4>Compare</h4><a href="/vs/vitals.html">vs Vitals</a><a href="/vs/istat-menus.html">vs iStat Menus</a><a href="/vs/stats.html">vs Stats</a><a href="/vs/activity-monitor.html">vs Activity Monitor</a><a href="/vs/macstats-lume.html">vs MacStats &amp; Lume</a></div>
-      <div class="footer-col"><h4>More</h4><a href="/privacy.html">Privacy</a><a href="/source.html">Source (GPLv3)</a><a href="mailto:business@arwaalabs.com">Contact</a><a href="/download.html">Request a copy</a></div>
+      <div class="footer-col"><h4>More</h4><a href="/privacy.html">Privacy</a><a href="/source.html">Source (GPLv3)</a><a href="mailto:business@arwaalabs.com">Contact</a><a href="/download.html">Download</a></div>
     </div>
     <div class="footer-bottom">
       <span>© 2026 Loadhold. Independent project. Not affiliated with Vitals, Fore Studio, Apple, Anthropic or OpenAI.</span>
@@ -155,13 +156,13 @@ const homeBody = `
       <h1>Your agent ate <span class="accent">30 GB.</span><br>Loadhold caught it.</h1>
       <p class="lede">Loadhold is the macOS guard for people who run Claude Code, Codex, Cursor and OpenCode. It counts down the prompt cache before it goes cold, parks idle sessions before swap, reaps detached helper trees, and turns project usage into an invoice-ready chargeback.</p>
       <div class="hero-cta">
-        <a class="btn" href="/download.html">${icon("arrow", 16)} Request a free copy</a>
+        <a class="btn" href="/download.html">${icon("arrow", 16)} Download free</a>
         <a class="btn secondary" href="/demo.html">Watch the tour</a>
       </div>
       <div class="hero-meta">
         <span>${icon("lock", 13)} 100% local</span>
         <span>${icon("cpu", 13)} macOS 26+ · Apple silicon</span>
-        <span class="pill beta">free for the first 100</span>
+        <span class="pill beta">completely free</span>
       </div>
     </div>
     <div class="hero-visual">
@@ -314,7 +315,7 @@ const homeBody = `
           <tr><td>Project cost</td><td class="no">No</td><td>Ports and memory</td><td class="loadhold yes">Energy, estimated cost, idle time</td></tr>
           <tr><td>Replay</td><td class="no">Live only</td><td>History graphs</td><td class="loadhold yes">Event-level timeline</td></tr>
           <tr><td>Assistant</td><td class="no">No</td><td>MCP / external AI</td><td class="loadhold yes">On-device, local telemetry</td></tr>
-          <tr><td>Price</td><td>Included</td><td>$29–49 once</td><td class="loadhold">Free for the first 100</td></tr>
+          <tr><td>Price</td><td>Included</td><td>$29–49 once</td><td class="loadhold">Free</td></tr>
         </tbody>
       </table>
     </div>
@@ -325,15 +326,15 @@ const homeBody = `
 <section class="section" id="pricing">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">Free launch</span>
-      <h2>Free for the first 100.</h2>
-      <p class="lede">Every feature, no payment, no key. Email business@arwaalabs.com and we send the DMG to that address. No subscription, no account, no license server.</p>
+      <span class="eyebrow">Free</span>
+      <h2>Free for everyone.</h2>
+      <p class="lede">Every feature, no payment, no key, no limit. Download the signed DMG or build it yourself. No subscription, no account, no license server.</p>
     </div>
     <div class="price-card reveal">
       <div class="price-left">
-        <span class="eyebrow">Founding copy</span>
-        <h3>First 100 users. Every feature.</h3>
-        <p class="price-lede">The full local guard for your own agent-heavy Mac. We are handing the first 100 copies out by email so we can watch real installs.</p>
+        <span class="eyebrow">Complete app</span>
+        <h3>Free. No trial. No key.</h3>
+        <p class="price-lede">The full local guard for your own agent-heavy Mac. The code is GPLv3 and the signed build is free for everyone.</p>
         <ul class="price-list">
           <li>Prompt-cache TTL countdown and prefix-invalidation alerts</li>
           <li>Idle and swap-pressure parking with one-click resume</li>
@@ -349,12 +350,12 @@ const homeBody = `
         </div>
       </div>
       <div class="price-right">
-        <span class="price-badge">First 100</span>
+        <span class="price-badge">Free</span>
         <div class="price-amount">Free</div>
-        <div class="price-once">first 100 users · by email</div>
-        <a class="btn" href="mailto:business@arwaalabs.com?subject=Loadhold%20%E2%80%94%20first%20100%20request">${icon("arrow", 16)} Request a free copy</a>
-        <a class="btn secondary" href="/download.html">Read the request steps</a>
-        <p class="fine">No payment, no key, no account. First 100 only.</p>
+        <div class="price-once">macOS 26+ · Apple silicon</div>
+        <a class="btn" href="/assets/download/Loadhold-1.0.dmg" download>${icon("arrow", 16)} Download Loadhold 1.0</a>
+        <a class="btn secondary" href="/source.html">Build from source</a>
+        <p class="fine">GPLv3. No payment, no key, no account.</p>
       </div>
     </div>
   </div>
@@ -370,7 +371,7 @@ const homeBody = `
       <details><summary>Can it control fans or per-app volume?</summary><p>Not yet. Fan control and per-app audio need a privileged helper and an audio tap. Loadhold reads fans and sensor temperatures, and says when a value is unavailable instead of inventing one.</p></details>
       <details><summary>Does it work with Cursor, Codex and OpenCode?</summary><p>Loadhold detects CLI agent processes by name and maps their process trees. Token totals are read from local Claude Code and Codex logs. Cursor/OpenCode sessions are detected but may not expose token logs locally.</p></details>
       <details><summary>Is the build signed?</summary><p>It is ad-hoc signed, not notarized. A clean Mac needs right-click → Open the first time. Developer ID notarization and Sparkle updates are the next buyer-readiness step.</p></details>
-      <details><summary>Is Loadhold open source?</summary><p>Yes. Loadhold is free software under GNU GPLv3. Read it, build it, change it, share it. The first 100 signed builds are a convenience, not a license gate.</p></details>
+      <details><summary>Is Loadhold open source?</summary><p>Yes. Loadhold is free software under GNU GPLv3. Read it, build it, change it, share it. The signed builds are a convenience, not a license gate.</p></details>
       <details><summary>Will it be a subscription?</summary><p>No. The source is GPLv3 and the app has no account, subscription or license server.</p></details>
     </div>
   </div>
@@ -380,9 +381,9 @@ const homeBody = `
   <div class="wrap reveal">
     <img src="/assets/img/icon.webp" alt="" width="84" height="84">
     <h2>Know what your Mac is carrying.</h2>
-    <p>Request a free copy, run an agent, and watch Loadhold catch the cache expiry, the swap climb, and the bill before they become a bad afternoon.</p>
-    <div class="hero-cta"><a class="btn" href="/download.html">${icon("arrow", 16)} Request a free copy</a><a class="btn secondary" href="/demo.html">See the tour</a></div>
-    <p class="fine">macOS 26+ · Apple silicon · 3.3 MB · free for the first 100 · free for the first 100</p>
+    <p>Download free, run an agent, and watch Loadhold catch the cache expiry, the swap climb, and the bill before they become a bad afternoon.</p>
+    <div class="hero-cta"><a class="btn" href="/download.html">${icon("arrow", 16)} Download free</a><a class="btn secondary" href="/demo.html">See the tour</a></div>
+    <p class="fine">macOS 26+ · Apple silicon · 3.3 MB · completely free · completely free</p>
   </div>
 </section>`;
 
@@ -394,7 +395,7 @@ const faqJson = {
     ["Does Loadhold send data to a server?", "No. The app has no analytics, account or cloud sync in this build. Ask Loadhold uses Apple's on-device model."],
     ["Why macOS 26+?", "Ask Loadhold uses Apple's on-device Foundation Models. A macOS 15 build without the assistant is planned."],
     ["Can Loadhold control fans?", "Not yet. It reads fans and sensors; fan writes need a privileged helper."],
-    ["Is Loadhold a subscription?", "No. Loadhold is free for the first 100 users. There is no account, subscription or license server."]
+    ["Is Loadhold a subscription?", "No. Loadhold is completely free users. There is no account, subscription or license server."]
   ].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
 };
 const appJson = {
@@ -404,13 +405,13 @@ const appJson = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "macOS 26",
   softwareVersion: VERSION,
-  description: "A local-first Mac guard for coding agents: cache-expiry countdown, idle/swap parking, orphan cleanup, quota pacing, project ledger and safe stop. Free for the first 100 users.",
+  description: "A local-first Mac guard for coding agents: cache-expiry countdown, idle/swap parking, orphan cleanup, quota pacing, project ledger and safe stop. Free users.",
   downloadUrl: `${SITE}/download.html`
 };
 
 const home = layout({
   title: "Loadhold — the local guard for coding agents",
-  description: "Cache TTL countdown, idle/swap parking, orphan cleanup, quota pacing and chargeback exports. Free for the first 100 users; local-only, no account.",
+  description: "Cache TTL countdown, idle/swap parking, orphan cleanup, quota pacing and chargeback exports. Free users; local-only, no account.",
   path: "/",
   active: "Features",
   body: homeBody,
@@ -430,7 +431,7 @@ const comparisons = [
     intro: "Vitals is the closest comparison, and the app that started this study. It is a mature, signed, paid monitor that groups helpers under apps and remembers what happened. Loadhold is a smaller product with a sharper job: guard the agent sessions that now dominate a developer's Mac.",
     verdict: "",
     rows: [
-      ["Price", "$29–49 one-time depending on tier; varies by launch/store", "Free for the first 100"],
+      ["Price", "$29–49 one-time depending on tier; varies by launch/store", "Free"],
       ["Source", "Closed", "GPLv3 open source"],
       ["Maturity", "Signed, notarized, shipping updates", "Beta; ad-hoc signed; notarization next"],
       ["macOS", "macOS 15+", "macOS 26+ (on-device assistant)"],
@@ -476,7 +477,7 @@ const comparisons = [
     intro: "iStat Menus is the category benchmark: every sensor, fan control, weather, clocks and a decade of polish. It is a menu-bar monitor. Loadhold is a window-first guard for agent-heavy work.",
     verdict: "Keep iStat Menus if you want every sensor and fan curve. Add Loadhold if your Mac is now running agents and you need to know which session is eating it and what is safe to stop.",
     rows: [
-      ["Price", "$11.99 one-time (family $14.99)", "Free for the first 100"],
+      ["Price", "$11.99 one-time (family $14.99)", "Free"],
       ["Primary shape", "Menu bar + dropdowns", "Window + menu bar score"],
       ["Sensors", "Deepest coverage; every probe it can read", "CPU, GPU, SSD, battery, fans (read-only)"],
       ["Fan control", "Yes", "No"],
@@ -501,7 +502,7 @@ const comparisons = [
     intro: "Stats is the free, open-source default for menu-bar metrics: CPU, GPU, memory, disk, network, battery, sensors, Bluetooth. It is excellent at showing numbers. Loadhold is trying to answer a different question and act on it.",
     verdict: "If you want free menu-bar graphs, use Stats and keep it. If you want to know why a coding agent is hurting the Mac and what is safe to stop, Loadhold is the different tool.",
     rows: [
-      ["Price", "Free, MIT", "Free for the first 100"],
+      ["Price", "Free, MIT", "Free"],
       ["Source", "Open source, community-maintained", "GPLv3 open source"],
       ["Menu bar", "Strong module system", "Score/CPU/memory/network/battery/temp"],
       ["Sensors", "Yes, including temperature/voltage/power", "Temperatures + fans; no voltage/power rails"],
@@ -526,7 +527,7 @@ const comparisons = [
     intro: "Activity Monitor is already on every Mac and is the right place to sample a process, take a spindump or see every PID. Loadhold does not replace its process truth; it replaces the hunt.",
     verdict: "Keep Activity Monitor for a one-off forensic look. Use Loadhold for the daily question: which app, project or agent is responsible, what changed, and what can I safely stop?",
     rows: [
-      ["Price", "Included with macOS", "Free for the first 100"],
+      ["Price", "Included with macOS", "Free"],
       ["Process list", "Every process, every user", "App/project/session grouping + inspector"],
       ["Menu bar", "No (Dock graph only)", "Score or any metric"],
       ["History", "Live graphs, minimal", "Event replay + raw history"],
@@ -549,7 +550,7 @@ const comparisons = [
     intro: "MacStats Pro ($14.99) sells plain-English AI explanations and anomaly detection. Lume (free, $9.99 Pro) sells a daily health score, sleep report and network diagnosis. Both prove buyers want answers, not more numbers. Loadhold's answer is narrower and more actionable: the agent era.",
     verdict: "If you want a lightweight daily health score with sleep and network detail, Lume or MacStats may be enough. If the thing hurting your Mac is a coding agent and its dev stack, Loadhold is built for that.",
     rows: [
-      ["Price", "MacStats free/$14.99 Pro; Lume free/$9.99 Pro", "Free for the first 100"],
+      ["Price", "MacStats free/$14.99 Pro; Lume free/$9.99 Pro", "Free"],
       ["Explanation", "MacStats Pro, AI explanations (sends process name/coarse metrics)", "On-device, local telemetry"],
       ["Health score", "MacStats anomaly detection; Lume daily score by category", "Loadhold score with evidence and named cause"],
       ["Agent guard", "No", "Yes"],
@@ -588,7 +589,7 @@ function comparePage(c) {
     <div class="win-card"><h3>Choose Loadhold if</h3><ul>${chooseUs}</ul></div>
     ${c.chooseThem.length ? `<div class="win-card"><h3>Choose ${c.name} if</h3><ul>${chooseThem}</ul></div>` : ""}
   </div>
-  <div class="hero-cta" style="margin-top:22px"><a class="btn" href="/download.html">Request a free copy</a><a class="btn secondary" href="/#compare">All comparisons</a></div>
+  <div class="hero-cta" style="margin-top:22px"><a class="btn" href="/download.html">Download free</a><a class="btn secondary" href="/#compare">All comparisons</a></div>
 </div></section>`;
   return layout({ title: `${c.title} — feature and price comparison`, description: c.desc, path: `/vs/${c.slug}.html`, active: "Compare", body });
 }
@@ -616,35 +617,38 @@ const demoBody = `
     <div class="row"><span class="time">00:23</span><div><strong>See what stops before it stops.</strong> 3 processes, 1 port, 12.4 GB freed.</div></div>
     <div class="row"><span class="time">00:32</span><div><strong>Ask on-device.</strong> “Should I pause any agent?” → no pause needed, all Normal.</div></div>
     <div class="row"><span class="time">00:40</span><div><strong>Cost by project.</strong> Energy, estimated electricity, idle time.</div></div>
-    <div class="row"><span class="time">00:47</span><div><strong>Know what your Mac is carrying.</strong> Request a free copy.</div></div>
+    <div class="row"><span class="time">00:47</span><div><strong>Know what your Mac is carrying.</strong> Download free.</div></div>
   </div>
 </div></section>
 <section class="section"><div class="wrap sim-grid">
   <div class="section-head reveal" style="margin:0"><span class="eyebrow">Try it</span><h2>Drive the simulator.</h2><p class="lede">Start a session, let it cross the 8 GB budget, pause it, or stop it and see the memory freed.</p><p class="muted" style="font-size:12px">This is a web simulation. The app uses the real process tree and your budgets.</p></div>
   <div class="reveal">${simulator()}</div>
 </div></section>
-<section class="final-cta"><div class="wrap reveal"><img src="/assets/img/icon.webp" alt="" width="84" height="84"><h2>Run it on your Mac.</h2><p>free for the first 100. macOS 26+, Apple silicon. No account.</p><div class="hero-cta"><a class="btn" href="/download.html">Request a free copy</a><a class="btn secondary" href="/#compare">Compare</a></div></div></section>`;
+<section class="final-cta"><div class="wrap reveal"><img src="/assets/img/icon.webp" alt="" width="84" height="84"><h2>Run it on your Mac.</h2><p>completely free. macOS 26+, Apple silicon. No account.</p><div class="hero-cta"><a class="btn" href="/download.html">Download free</a><a class="btn secondary" href="/#compare">Compare</a></div></div></section>`;
 
-/* ---------------- Request ---------------- */
+/* ---------------- Download ---------------- */
+
+let sha = "—";
+const dmg = path.join(ROOT, "dist/Loadhold-1.0.dmg");
+if (fs.existsSync(dmg)) sha = crypto.createHash("sha256").update(fs.readFileSync(dmg)).digest("hex");
 
 const downloadBody = `
 <section class="page-hero"><div class="wrap">
-  <span class="eyebrow">Loadhold ${VERSION} · first 100</span>
-  <h1>Request a free copy.</h1>
-  <p class="lede">Loadhold is free for the first 100 users. Email business@arwaalabs.com and we will send the DMG to that same address. No account, no checkout, no license server.</p>
-  <div class="hero-cta" style="margin-top:24px"><a class="btn" href="mailto:business@arwaalabs.com?subject=Loadhold%20%E2%80%94%20first%20100%20request">${icon("arrow", 16)} Request a free copy</a><a class="btn secondary" href="/demo.html">Watch the tour first</a></div>
-  <p class="fine" style="margin-top:14px">We count the first 100 by hand from the inbox. Replies come from business@arwaalabs.com.</p>
+  <span class="eyebrow">Loadhold ${VERSION} · free</span>
+  <h1>Download Loadhold free.</h1>
+  <p class="lede">Completely free and open source under GPLv3. No account, no trial, no key, no 100-copy limit. Use the signed DMG or build it yourself.</p>
+  <div class="hero-cta" style="margin-top:24px"><a class="btn" href="/assets/download/Loadhold-1.0.dmg" download>${icon("arrow", 16)} Download Loadhold ${VERSION}.dmg</a><a class="btn secondary" href="/demo.html">Watch the tour first</a></div>
 </div></section>
 <section class="section tight"><div class="wrap">
   <div class="win-grid">
-    <div class="win-card"><h3>What to include</h3><ul><li>Your Mac model</li><li>Your macOS version</li><li>Which agents you run</li><li>Anything unusual about your setup</li></ul></div>
-    <div class="win-card"><h3>What happens next</h3><ul><li>We reply from business@arwaalabs.com</li><li>The DMG is sent to the email you wrote from</li><li>First 100 requests only</li><li>No form, no tracking, no marketing list</li></ul></div>
+    <div class="win-card"><h3>What you need</h3><ul><li>macOS 26.0 or later</li><li>Apple silicon</li><li>About 3.3 MB DMG</li><li>No account; no key</li></ul></div>
     <div class="win-card"><h3>First launch</h3><ul><li>Open the DMG and drag Loadhold to Applications.</li><li>Right-click Loadhold → Open once. The build is ad-hoc signed, not notarized.</li><li>If macOS still blocks it: System Settings → Privacy &amp; Security → Open Anyway.</li></ul></div>
-    <div class="win-card"><h3>What you need</h3><ul><li>macOS 26.0 or later</li><li>Apple silicon</li><li>About 3.3 MB DMG</li><li>No account; no key during the free launch</li></ul></div>
+    <div class="win-card"><h3>Verify</h3><ul><li>Open Terminal and run:</li></ul><pre class="mono" style="font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--muted)">shasum -a 256 ~/Downloads/Loadhold-1.0.dmg</pre><p class="mono" id="checksum" style="font-size:9px;word-break:break-all;color:var(--faint)">${sha}</p></div>
+    <div class="win-card"><h3>Headless checks</h3><ul><li><code>Loadhold --selftest</code> — real readers, pass/fail</li><li><code>Loadhold --guard</code> — agent health + project ledger</li><li><code>Loadhold --ask "…"</code> — on-device answer</li><li><code>Loadhold --json</code> — full snapshot</li></ul></div>
   </div>
-  <div class="callout" style="margin-top:22px"><strong>Why email?</strong> The first 100 are hand-delivered so we can watch real installs and fix what breaks. If the app catches something — or misses something — reply to the same thread. We read every one.</div>
+  <div class="callout" style="margin-top:22px"><strong>Free, not a trial.</strong> There is no time limit, no license key and no paid tier. Loadhold is GPLv3; the signed build is a convenience. If you change it and share it, share the source too.</div>
 </div></section>
-<section class="final-cta"><div class="wrap reveal"><h2>Run an agent. Watch Loadhold.</h2><p>If it catches something useful — or misses something — tell us. Real machines are how the thresholds get real.</p><div class="hero-cta"><a class="btn" href="mailto:business@arwaalabs.com?subject=Loadhold%20free%20launch%20feedback">Send feedback</a><a class="btn secondary" href="/#pricing">Read the offer</a></div></div></section>`;
+<section class="final-cta"><div class="wrap reveal"><h2>Run an agent. Watch Loadhold.</h2><p>If it catches something useful — or misses something — tell us. Real machines are how the thresholds get real.</p><div class="hero-cta"><a class="btn" href="mailto:business@arwaalabs.com?subject=Loadhold%20feedback">Send feedback</a><a class="btn secondary" href="/source.html">Build from source</a></div></div></section>`;
 
 /* ---------------- Privacy ---------------- */
 
@@ -676,7 +680,7 @@ const privacyBody = `
 /* ---------------- Source ---------------- */
 
 const sourceBody = `
-<section class="page-hero"><div class="wrap"><span class="eyebrow">Source / GPLv3</span><h1>Read it before you run it.</h1><p class="lede">Loadhold is free software under GNU GPLv3. The SwiftUI app, the telemetry readers and the Rust token accelerator are open. Build it yourself or use a signed build while the first 100 last.</p><div class="hero-cta" style="margin-top:24px"><a class="btn" href="https://github.com/AUQIB92/loadhold">View the repository</a><a class="btn secondary" href="/LICENSE.txt">Read the GPLv3</a></div></div></section>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">Source / GPLv3</span><h1>Read it before you run it.</h1><p class="lede">Loadhold is free software under GNU GPLv3. The SwiftUI app, the telemetry readers and the Rust token accelerator are open. Build it yourself or use a signed build while everyone last.</p><div class="hero-cta" style="margin-top:24px"><a class="btn" href="https://github.com/AUQIB92/loadhold">View the repository</a><a class="btn secondary" href="/LICENSE.txt">Read the GPLv3</a></div></div></section>
 <section class="section tight"><div class="wrap prose">
   <h2>Build from source</h2>
   <p>Requires macOS 26+ on Apple silicon and the Swift 6 command-line tools. Rust is optional; the Swift parser is the fallback.</p>
@@ -689,7 +693,7 @@ open build/Loadhold.app</pre>
   <h2>License</h2>
   <p>GPLv3 keeps the app free software. You can run it, study it, change it and share it; a distributed modified version must stay under the same license and include the source. No warranty.</p>
   <h2>Signed builds</h2>
-  <p>The first 100 signed builds are sent by email from business@arwaalabs.com. After that the source stays free; a signed, notarized build and support may be offered as a convenience.</p>
+  <p>The signed build is free to download from this site. The source stays free; a signed, notarized build and support may be offered later as a convenience.</p>
 </div></section>`;
 
 /* ---------------- Write ---------------- */
@@ -702,7 +706,7 @@ function write(file, content) {
 
 write("index.html", home);
 write("demo.html", layout({ title: "Loadhold demo — the agent guard in 54 seconds", description: "Watch a runaway coding-agent session get detected, paused and priced in Loadhold's 54-second product tour.", path: "/demo.html", active: "Demo", body: demoBody }));
-write("download.html", layout({ title: "Request Loadhold — free for the first 100", description: "Loadhold is free for the first 100 users. Email business@arwaalabs.com and we will send the macOS app to that address.", path: "/download.html", body: downloadBody }));
+write("download.html", layout({ title: "Request Loadhold — completely free", description: "Loadhold is completely free users. Email business@arwaalabs.com and we will send the macOS app to that address.", path: "/download.html", body: downloadBody }));
 write("privacy.html", layout({ title: "Loadhold privacy — local only, no analytics", description: "What Loadhold reads, stores and never sends. No account, no analytics, no cloud.", path: "/privacy.html", body: privacyBody }));
 write("source.html", layout({ title: "Loadhold source — GPLv3 free software", description: "Read and build Loadhold under GNU GPLv3.", path: "/source.html", body: sourceBody }));
 for (const c of comparisons) write(`vs/${c.slug}.html`, comparePage(c));

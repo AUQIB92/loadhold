@@ -110,7 +110,7 @@ export default async function ComparisonPage({ params }: PageProps) {
 
           <div className="hero-actions" style={{ marginTop: 30 }}>
             <Link className="btn" href="/download">
-              Request a free copy <span className="arrow">→</span>
+              Download free <span className="arrow">→</span>
             </Link>
             <Link className="btn ghost" href="/vs">
               All comparisons

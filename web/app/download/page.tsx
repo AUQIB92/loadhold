@@ -1,47 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import Reveal from "@/components/Reveal";
-import { CONTACT, REQUEST_LABEL, requestMailto } from "@/lib/site";
-import { FREE_LEFT, FREE_OPEN } from "@/lib/launch";
+import { CONTACT, DMG, DOWNLOAD_LABEL, VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Request Loadhold — free for the first 100",
+  title: "Download Loadhold — free for everyone",
   description:
-    "Loadhold is free for the first 100 users. Email business@arwaalabs.com and we will send the macOS app to that address. macOS 26+ on Apple silicon.",
+    "Download Loadhold for macOS 26+ on Apple silicon. Completely free and open source under GPLv3. No account, no trial, no license server.",
   alternates: { canonical: "/download" },
 };
 
+function checksum() {
+  const file = path.join(process.cwd(), "public", "download", "Loadhold-1.0.dmg");
+  return createHash("sha256").update(readFileSync(file)).digest("hex");
+}
+
 export default function DownloadPage() {
+  const sha = checksum();
+
   return (
     <main id="main">
       <section className="page-hero">
         <div className="shell">
-          <span className="eyebrow">{FREE_OPEN ? "Loadhold 1.0 / first 100" : "Loadhold 1.0 / signed builds closed"}</span>
-          <h1 className="display">{FREE_OPEN ? "Request a free copy." : "No free copies left."}</h1>
+          <span className="eyebrow">Loadhold {VERSION} / free</span>
+          <h1 className="display">Download Loadhold free.</h1>
           <p className="lede">
-            {FREE_OPEN
-              ? `Loadhold is free for the first 100 signed builds. ${FREE_LEFT} left. Email ${CONTACT} and we will send the DMG to that same address.`
-              : `The first 100 signed builds are gone. Loadhold is still free software under GPLv3 — build it from source, or join the waitlist for the next signed build.`}
+            Completely free and open source under GPLv3. No account, no trial,
+            no key, no 100-copy limit. Use the signed DMG or build it yourself.
           </p>
           <div className="hero-actions" style={{ marginTop: 26 }}>
-            {FREE_OPEN ? (
-              <a className="btn" href={requestMailto()}>
-                {REQUEST_LABEL} <span className="arrow">→</span>
-              </a>
-            ) : (
-              <Link className="btn" href="/source">
-                Build from source <span className="arrow">→</span>
-              </Link>
-            )}
-            <Link className="btn ghost" href="/pricing">
-              Read the offer
+            <a className="btn" href={DMG} download>
+              {DOWNLOAD_LABEL} <span className="arrow">→</span>
+            </a>
+            <Link className="btn ghost" href="/source">
+              Build from source
             </Link>
           </div>
-          <p className="fine" style={{ marginTop: 14 }}>
-            {FREE_OPEN
-              ? `We count the first 100 signed builds by hand from the inbox. Replies come from ${CONTACT}.`
-              : `The source is GPLv3; the signed-build queue is the only thing that closed.`}
-          </p>
         </div>
       </section>
 
@@ -49,21 +46,12 @@ export default function DownloadPage() {
         <div className="shell">
           <div className="info-grid">
             <div className="info">
-              <h3>What to include</h3>
+              <h3>What you need</h3>
               <ul>
-                <li>Your Mac model</li>
-                <li>Your macOS version</li>
-                <li>Which agents you run (Claude Code, Codex, Cursor, OpenCode)</li>
-                <li>Anything that makes your setup unusual</li>
-              </ul>
-            </div>
-            <div className="info">
-              <h3>What happens next</h3>
-              <ul>
-                <li>We reply from {CONTACT}</li>
-                <li>The DMG is sent to the email you wrote from</li>
-                <li>First 100 signed builds only</li>
-                <li>No form, no tracking, no marketing list</li>
+                <li>macOS 26.0 or later</li>
+                <li>Apple silicon</li>
+                <li>About 3.3 MB DMG</li>
+                <li>No account; no key</li>
               </ul>
             </div>
             <div className="info">
@@ -74,55 +62,38 @@ export default function DownloadPage() {
                 <li>If macOS still blocks it: System Settings → Privacy &amp; Security → Open Anyway.</li>
               </ul>
             </div>
-            <div className="info">
-              <h3>What you need</h3>
+            <div className="info" id="checksum">
+              <h3>Verify</h3>
               <ul>
-                <li>macOS 26.0 or later</li>
-                <li>Apple silicon</li>
-                <li>About 3.3 MB DMG</li>
-                <li>No account; no key during the free launch</li>
+                <li>Open Terminal and run:</li>
+              </ul>
+              <pre className="checksum" style={{ whiteSpace: "pre-wrap" }}>
+                shasum -a 256 ~/Downloads/Loadhold-{VERSION}.dmg
+              </pre>
+              <p className="fine" style={{ marginTop: 8 }}>
+                SHA-256
+              </p>
+              <pre className="checksum">{sha}</pre>
+            </div>
+            <div className="info">
+              <h3>Headless checks</h3>
+              <ul>
+                <li><code>Loadhold --selftest</code> — real readers, pass/fail</li>
+                <li><code>Loadhold --guard</code> — agent health + project ledger</li>
+                <li><code>Loadhold --ask "…"</code> — on-device answer</li>
+                <li><code>Loadhold --json</code> — full snapshot</li>
               </ul>
             </div>
           </div>
 
           <Reveal>
             <div className="callout" style={{ marginTop: 26 }}>
-              <strong>{FREE_OPEN ? "Why email?" : "Still free."}</strong>{" "}
-              {FREE_OPEN
-                ? "The first 100 signed builds are hand-delivered so we can watch real installs and fix what breaks. If the app catches something — or misses something — reply to the same thread. We read every one."
-                : "The signed-build queue is closed, but the GPLv3 source is not. Build it yourself or join the waitlist for the next signed build."}
+              <strong>Free, not a trial.</strong> There is no time limit, no
+              license key and no paid tier. Loadhold is GPLv3; the signed build
+              is a convenience. If you change it and share it, share the source
+              too.
             </div>
           </Reveal>
-        </div>
-      </section>
-
-      <section className="page-section">
-        <div className="shell prose">
-          <h2>When it arrives</h2>
-          <p>
-            The DMG is signed ad-hoc, not notarized yet. Right-click → Open is
-            expected on the first launch. The app has no account, no analytics
-            and no network client; your history, projects and agent sessions stay
-            on the Mac.
-          </p>
-          <h2>Headless checks</h2>
-          <p>
-            Once installed, the app can prove its own readers from Terminal:
-          </p>
-          <ul>
-            <li>
-              <code>Loadhold --selftest</code> — real readers, pass/fail
-            </li>
-            <li>
-              <code>Loadhold --guard</code> — agent health + project ledger
-            </li>
-            <li>
-              <code>Loadhold --ask "…"</code> — on-device answer
-            </li>
-            <li>
-              <code>Loadhold --json</code> — full snapshot
-            </li>
-          </ul>
         </div>
       </section>
 
@@ -138,12 +109,12 @@ export default function DownloadPage() {
         <div className="shell hero-actions" style={{ marginTop: 24 }}>
           <a
             className="btn"
-            href={`mailto:${CONTACT}?subject=Loadhold%20free%20launch%20feedback`}
+            href={`mailto:${CONTACT}?subject=Loadhold%20feedback`}
           >
             Send feedback <span className="arrow">→</span>
           </a>
           <Link className="btn ghost" href="/pricing">
-            Read the offer
+            Read the license
           </Link>
         </div>
       </section>
