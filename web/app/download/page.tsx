@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import Reveal from "@/components/Reveal";
-import { CONTACT, DMG, DOWNLOAD_LABEL, VERSION } from "@/lib/site";
+import { CONTACT, DMG, DOWNLOAD_LABEL, NEW_PR_URL, STAR_URL, VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Download Loadhold — free for everyone",
@@ -39,6 +39,10 @@ export default function DownloadPage() {
               Build from source
             </Link>
           </div>
+          <p className="fine" style={{ marginTop: 14 }}>
+            Prefer a 21-second look?{" "}
+            <a href="/video/loadhold-promo.mp4">Watch the promo</a>.
+          </p>
         </div>
       </section>
 
@@ -94,6 +98,17 @@ export default function DownloadPage() {
               too.
             </div>
           </Reveal>
+          <p className="fine" style={{ marginTop: 14 }}>
+            The only ask:{" "}
+            <a href={STAR_URL} target="_blank" rel="noreferrer">
+              star the repository
+            </a>
+            . Features go in as{" "}
+            <a href={NEW_PR_URL} target="_blank" rel="noreferrer">
+              pull requests
+            </a>
+            .
+          </p>
         </div>
       </section>
 

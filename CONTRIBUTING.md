@@ -25,6 +25,12 @@ build/Loadhold.app/Contents/MacOS/Loadhold --selftest
 build/Loadhold.app/Contents/MacOS/Loadhold --json
 ```
 
+## Feature requests
+
+Open a **pull request**. The only ask is a star on the repository. There is no
+feature-request inbox; a focused PR with the change, the reasoning and the test
+is the fastest path.
+
 ## Before opening a pull request
 
 - Keep the telemetry readers on public macOS APIs. Do not add private APIs,

@@ -1456,6 +1456,16 @@ struct SettingsView: View {
                         }
                         Text("Built from public APIs: Mach, libproc, IOKit, SMC, CoreAudio, CoreWLAN. Nothing is sent anywhere.")
                             .font(.system(size: 9)).foregroundStyle(.tertiary)
+                        HStack(spacing: 8) {
+                            PillButton(title: "★ Star on GitHub", tint: palette.accent) {
+                                NSWorkspace.shared.open(LicenseManager.repositoryURL)
+                            }
+                            PillButton(title: "Pull requests", tint: palette.accent) {
+                                NSWorkspace.shared.open(LicenseManager.newPullRequestURL)
+                            }
+                        }
+                        Text("The only ask is a star. Features go in as pull requests.")
+                            .font(.system(size: 8.5)).foregroundStyle(.tertiary)
                     }
                 }
                 .padding(16)

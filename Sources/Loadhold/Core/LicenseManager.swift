@@ -146,7 +146,10 @@ final class LicenseManager: ObservableObject {
     /// paid signed-build flow returns; the source license does not change.
     static let freeLaunch = true
     static let requestEmail = "business@arwaalabs.com"
-    static let requestURL = URL(string: "mailto:\(requestEmail)?subject=Loadhold%20%E2%80%94%20first%20100%20request")!
+    static let requestURL = URL(string: "mailto:\(requestEmail)?subject=Loadhold%20support")!
+    static let repositoryURL = URL(string: "https://github.com/AUQIB92/loadhold")!
+    static let pullRequestsURL = URL(string: "https://github.com/AUQIB92/loadhold/pulls")!
+    static let newPullRequestURL = URL(string: "https://github.com/AUQIB92/loadhold/compare")!
 
     @Published private(set) var info: LicenseInfo?
     @Published private(set) var trialStartedAt: Date

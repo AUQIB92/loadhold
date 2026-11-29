@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT } from "@/lib/site";
+import { CONTACT, PR_URL, STAR_URL } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
@@ -14,7 +14,7 @@ export default function SiteFooter() {
               A local-first Mac guard for people who run coding agents.
               Free software under GPLv3.
             </p>
-            <p className="footer-note mono">loadhold.arwaalabs.com</p>
+            <p className="footer-note mono">loadhold.netlify.app</p>
           </div>
           <div className="footer-col">
             <h3>Product</h3>
@@ -25,6 +25,8 @@ export default function SiteFooter() {
             <Link href="/club">The 30 GB Club</Link>
             <Link href="/pricing">Free</Link>
             <Link href="/source">Source (GPLv3)</Link>
+            <a href={STAR_URL} target="_blank" rel="noreferrer">★ Star on GitHub</a>
+            <a href={PR_URL} target="_blank" rel="noreferrer">Pull requests</a>
             <Link href="/download">Download</Link>
           </div>
           <div className="footer-col">

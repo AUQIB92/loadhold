@@ -8,6 +8,7 @@ import SessionTape from "@/components/SessionTape";
 import Simulator from "@/components/Simulator";
 import GuardConsole from "@/components/GuardConsole";
 import GuardrailGrid from "@/components/GuardrailGrid";
+import { NEW_PR_URL, STAR_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -681,12 +682,17 @@ export default function Home() {
               <Link className="btn" href="/download">
                 Download free <span className="arrow">→</span>
               </Link>
-              <Link className="btn ghost" href="/pricing">
-                Read the license
-              </Link>
+              <a className="btn ghost" href={STAR_URL} target="_blank" rel="noreferrer">
+                ★ Star on GitHub
+              </a>
             </div>
             <p className="fine">
-              Free and open source · macOS 26+ · Apple silicon
+              Free and open source · macOS 26+ · Apple silicon. The only ask is a
+              star; features go in as{" "}
+              <a href={NEW_PR_URL} target="_blank" rel="noreferrer">
+                pull requests
+              </a>
+              .
             </p>
           </div>
         </section>

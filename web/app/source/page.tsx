@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTACT } from "@/lib/site";
+import { NEW_PR_URL, PR_URL, REPO_URL, STAR_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Source — Loadhold is GPLv3 free software",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/source" },
 };
 
-const build = `git clone https://github.com/AUQIB92/loadhold.git
+const build = `git clone ${REPO_URL}.git
 cd loadhold
 ./build.sh
 open build/Loadhold.app`;
@@ -27,8 +27,11 @@ export default function SourcePage() {
             open. Build it yourself, audit it, or download the signed build.
           </p>
           <div className="hero-actions" style={{ marginTop: 26 }}>
-            <a className="btn" href="https://github.com/AUQIB92/loadhold">
-              View the repository <span className="arrow">→</span>
+            <a className="btn" href={STAR_URL} target="_blank" rel="noreferrer">
+              ★ Star the repository
+            </a>
+            <a className="btn ghost" href={NEW_PR_URL} target="_blank" rel="noreferrer">
+              Open a pull request
             </a>
             <Link className="btn ghost" href="/LICENSE.txt">
               Read the GPLv3
@@ -83,8 +86,8 @@ export default function SourcePage() {
           <Link className="btn" href="/download">
             Download free
           </Link>
-          <a className="btn ghost" href={`mailto:${CONTACT}`}>
-            Ask a source question
+          <a className="btn ghost" href={PR_URL} target="_blank" rel="noreferrer">
+            Open a pull request
           </a>
         </div>
       </section>

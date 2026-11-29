@@ -31,7 +31,7 @@ node record-tour.mjs   # 54s tour + poster + OG image
 
 The output is plain HTML/CSS/JS in `site/`. Point any static host at it. Before publishing:
 
-1. Replace `https://loadhold.arwaalabs.com` in `site/build.mjs` with the real domain.
+1. Replace `https://loadhold.netlify.app` in `site/build.mjs` with the real domain.
 2. Replace `hello@arwaalabs.com` in the pages if the address changes.
 3. Run `./site/build.sh`, then check `site/index.html`, `/vs/*`, `/demo.html` and `/download.html`.
 4. Loadhold is GPLv3 free software. The signed DMG is free to download; the source and build instructions are also free. No price is published.

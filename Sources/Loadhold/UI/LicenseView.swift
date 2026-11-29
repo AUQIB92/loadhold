@@ -53,9 +53,15 @@ struct LicenseView: View {
                     .font(.system(size: 8.5)).foregroundStyle(.tertiary)
                 Spacer()
                 Button {
-                    NSWorkspace.shared.open(LicenseManager.requestURL)
+                    NSWorkspace.shared.open(LicenseManager.repositoryURL)
                 } label: {
-                    Text("Email us").font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.accent)
+                    Text("★ Star on GitHub").font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.accent)
+                }
+                .buttonStyle(.plain)
+                Button {
+                    NSWorkspace.shared.open(LicenseManager.newPullRequestURL)
+                } label: {
+                    Text("Pull requests").font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.accent)
                 }
                 .buttonStyle(.plain)
             }

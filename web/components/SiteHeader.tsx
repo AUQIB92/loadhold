@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { NEW_PR_URL, STAR_URL } from "@/lib/site";
 
 const links = [
   { label: "Guardrails", href: "/#guardrails" },
@@ -49,6 +50,9 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="nav-end">
+          <a className="star-link" href={STAR_URL} target="_blank" rel="noreferrer">
+            ★ Star
+          </a>
           <Link className="btn small" href="/download">
             Download free <span className="arrow">→</span>
           </Link>
@@ -69,6 +73,12 @@ export default function SiteHeader() {
             {link.label}
           </Link>
         ))}
+        <a href={STAR_URL} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+          ★ Star on GitHub
+        </a>
+        <a href={NEW_PR_URL} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+          Open a pull request
+        </a>
         <Link href="/download" onClick={() => setOpen(false)}>
           Download free
         </Link>

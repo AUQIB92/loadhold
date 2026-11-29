@@ -31,56 +31,33 @@ npm start
 | `/vs` | Comparison index |
 | `/vs/vitals`, `/vs/istat-menus`, `/vs/stats`, `/vs/activity-monitor`, `/vs/macstats-lume` | Comparison pages |
 
-## Deploy to the subdomain
-
-Target: **https://loadhold.arwaalabs.com**
-
-1. Push the repo to GitHub.
-2. In Vercel, import the repo, set **Root Directory** to `Loadhold/web`, framework **Next.js**.
-3. Add the domain `loadhold.arwaalabs.com` in **Project → Settings → Domains**.
-4. At the DNS provider for `arwaalabs.com`, add:
-
-   | Type | Name | Value |
-   |---|---|---|
-   | CNAME | `loadhold` | `cname.vercel-dns.com` |
-
-   Vercel issues the certificate automatically. If the provider flattens CNAMEs, use the ALIAS/A record Vercel shows.
-
-5. Set the environment variable:
-
-   ```bash
-   NEXT_PUBLIC_SITE_URL=https://loadhold.arwaalabs.com
-   ```
-
-6. Redeploy. Check `/`, `/pricing`, `/download`, `/vs/vitals`, `/sitemap.xml`, `/robots.txt` and the OG image.
-7. If `loadhold.app` is registered, 308-redirect it to the subdomain so there is one canonical product site.
-
-The domain and email are the only deployment-specific settings. The site is portable to any host.
-
 ## Deploy to Netlify
 
-`netlify.toml` at the **repo root** (`Loadhold/netlify.toml`) already holds the
-Netlify settings, because the repo root is the macOS app and the site is this
-subdirectory:
+Target: **https://loadhold.netlify.app** (or whatever site URL Netlify gives you).
+
+`netlify.toml` at the repo root already holds the settings, because the repo root
+is the macOS app and the site is this subdirectory:
 
 ```toml
 [build]
   base = "web"
   command = "npm run build:static"
   publish = "out"
+
+[build.environment]
+  NEXT_PUBLIC_SITE_URL = "https://loadhold.netlify.app"
 ```
 
-1. Netlify → **Add new site → Import an existing project** → pick the GitHub repo.
-2. Leave the build settings empty (the file supplies them) or mirror them in
-   the UI: base `web`, command `npm run build:static`, publish `out`.
-3. Add the domain `loadhold.arwaalabs.com` and point its DNS at Netlify.
-4. Deploy.
+1. Push the repo to GitHub.
+2. Netlify → **Add new site → Import an existing project** → pick the repo.
+3. Leave the build settings empty (the file supplies them) or mirror them:
+   base `web`, command `npm run build:static`, publish `out`.
+4. Do **not** add a custom domain. Use the Netlify subdomain.
+5. Deploy. Check `/`, `/pricing`, `/download`, `/vs/vitals`, `/sitemap.xml`,
+   `/robots.txt` and the OG image.
 
-`next.config.ts` also treats `NETLIFY=true` as a static export, so the build
-publishes plain HTML from `web/out/` and no Node runtime is required. If a
-deploy shows Netlify's "Page not found", the base or publish directory is
-wrong — check that the deploy log publishes `out` and that `out/index.html`
-exists.
+`next.config.ts` treats `NETLIFY=true` as a static export, so the build
+publishes plain HTML from `web/out/` and no Node runtime is required.
 
 **Manual drag-and-drop:** run `npm run build:static` and drag the **contents**
 of `web/out/` (not the repo, not the `out` folder itself) into Netlify Drop.

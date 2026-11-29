@@ -112,7 +112,7 @@ struct SessionReceiptView: View {
                     .tracking(1.4)
                     .foregroundStyle(muted)
                 Spacer()
-                Text("FROM ARWAALABS")
+                Text("OPEN SOURCE · GPLV3")
                     .font(.system(size: 9, weight: .medium, design: .monospaced))
                     .tracking(1.1)
                     .foregroundStyle(faint)
@@ -270,21 +270,21 @@ struct SessionReceiptView: View {
 
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("loadhold.arwaalabs.com")
+                    Text("loadhold.netlify.app")
                         .font(.system(size: 10, weight: .medium, design: .monospaced))
                         .foregroundStyle(faint)
                     Text("LOCAL-ONLY · NO ACCOUNT · \(dateText)")
                         .font(.system(size: 8, weight: .medium, design: .monospaced))
                         .tracking(0.5)
                         .foregroundStyle(faint)
-                    Text("THE 30 GB CLUB / LOADHOLD.ARWAALABS.COM/CLUB")
+                    Text("THE 30 GB CLUB / LOADHOLD.NETLIFY.APP/CLUB")
                         .font(.system(size: 8, weight: .bold, design: .monospaced))
                         .tracking(0.8)
                         .foregroundStyle(signal)
                         .padding(.top, 4)
                 }
                 Spacer()
-                ReceiptQRCode(text: "https://loadhold.arwaalabs.com/club")
+                ReceiptQRCode(text: "https://loadhold.netlify.app/club")
             }
         }
         .padding(64)

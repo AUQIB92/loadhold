@@ -3,7 +3,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
-const SITE = "https://loadhold.arwaalabs.com";
+const SITE = "https://loadhold.netlify.app";
+const REPO = "https://github.com/AUQIB92/loadhold";
+const PRS = `${REPO}/pulls`;
+const NEW_PR = `${REPO}/compare`;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "site");
 const VERSION = "1.0";
@@ -91,7 +94,7 @@ function footer() {
       </div>
       <div class="footer-col"><h4>Product</h4><a href="/#features">Guardrails</a><a href="/demo.html">Demo</a><a href="/#pricing">Pricing</a><a href="/download.html">Download</a></div>
       <div class="footer-col"><h4>Compare</h4><a href="/vs/vitals.html">vs Vitals</a><a href="/vs/istat-menus.html">vs iStat Menus</a><a href="/vs/stats.html">vs Stats</a><a href="/vs/activity-monitor.html">vs Activity Monitor</a><a href="/vs/macstats-lume.html">vs MacStats &amp; Lume</a></div>
-      <div class="footer-col"><h4>More</h4><a href="/privacy.html">Privacy</a><a href="/source.html">Source (GPLv3)</a><a href="mailto:business@arwaalabs.com">Contact</a><a href="/download.html">Download</a></div>
+      <div class="footer-col"><h4>More</h4><a href="/privacy.html">Privacy</a><a href="/source.html">Source (GPLv3)</a><a href="${REPO}">★ Star on GitHub</a><a href="${PRS}">Pull requests</a><a href="mailto:business@arwaalabs.com">Contact</a><a href="/download.html">Download</a></div>
     </div>
     <div class="footer-bottom">
       <span>© 2026 Loadhold. Independent project. Not affiliated with Vitals, Fore Studio, Apple, Anthropic or OpenAI.</span>
@@ -383,7 +386,7 @@ const homeBody = `
     <h2>Know what your Mac is carrying.</h2>
     <p>Download free, run an agent, and watch Loadhold catch the cache expiry, the swap climb, and the bill before they become a bad afternoon.</p>
     <div class="hero-cta"><a class="btn" href="/download.html">${icon("arrow", 16)} Download free</a><a class="btn secondary" href="/demo.html">See the tour</a></div>
-    <p class="fine">macOS 26+ · Apple silicon · 3.3 MB · completely free · completely free</p>
+    <p class="fine">macOS 26+ · Apple silicon · 3.3 MB · free and open source. The only ask is a star; features go in as pull requests.</p>
   </div>
 </section>`;
 
@@ -395,7 +398,7 @@ const faqJson = {
     ["Does Loadhold send data to a server?", "No. The app has no analytics, account or cloud sync in this build. Ask Loadhold uses Apple's on-device model."],
     ["Why macOS 26+?", "Ask Loadhold uses Apple's on-device Foundation Models. A macOS 15 build without the assistant is planned."],
     ["Can Loadhold control fans?", "Not yet. It reads fans and sensors; fan writes need a privileged helper."],
-    ["Is Loadhold a subscription?", "No. Loadhold is completely free users. There is no account, subscription or license server."]
+    ["Is Loadhold a subscription?", "No. Loadhold is completely free for everyone. There is no account, subscription or license server."]
   ].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
 };
 const appJson = {
@@ -405,13 +408,13 @@ const appJson = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "macOS 26",
   softwareVersion: VERSION,
-  description: "A local-first Mac guard for coding agents: cache-expiry countdown, idle/swap parking, orphan cleanup, quota pacing, project ledger and safe stop. Free users.",
+  description: "A local-first Mac guard for coding agents: cache-expiry countdown, idle/swap parking, orphan cleanup, quota pacing, project ledger and safe stop. Completely free and open source.",
   downloadUrl: `${SITE}/download.html`
 };
 
 const home = layout({
   title: "Loadhold — the local guard for coding agents",
-  description: "Cache TTL countdown, idle/swap parking, orphan cleanup, quota pacing and chargeback exports. Free users; local-only, no account.",
+  description: "Cache TTL countdown, idle/swap parking, orphan cleanup, quota pacing and chargeback exports. Completely free and open source; local-only, no account.",
   path: "/",
   active: "Features",
   body: homeBody,
@@ -624,7 +627,7 @@ const demoBody = `
   <div class="section-head reveal" style="margin:0"><span class="eyebrow">Try it</span><h2>Drive the simulator.</h2><p class="lede">Start a session, let it cross the 8 GB budget, pause it, or stop it and see the memory freed.</p><p class="muted" style="font-size:12px">This is a web simulation. The app uses the real process tree and your budgets.</p></div>
   <div class="reveal">${simulator()}</div>
 </div></section>
-<section class="final-cta"><div class="wrap reveal"><img src="/assets/img/icon.webp" alt="" width="84" height="84"><h2>Run it on your Mac.</h2><p>completely free. macOS 26+, Apple silicon. No account.</p><div class="hero-cta"><a class="btn" href="/download.html">Download free</a><a class="btn secondary" href="/#compare">Compare</a></div></div></section>`;
+<section class="final-cta"><div class="wrap reveal"><img src="/assets/img/icon.webp" alt="" width="84" height="84"><h2>Run it on your Mac.</h2><p>Completely free. macOS 26+, Apple silicon. No account.</p><div class="hero-cta"><a class="btn" href="/download.html">Download free</a><a class="btn secondary" href="${REPO}">★ Star on GitHub</a><a class="btn secondary" href="/#compare">Compare</a></div><p class="fine">The only ask is a star. Features go in as pull requests.</p></div></section>`;
 
 /* ---------------- Download ---------------- */
 
@@ -636,8 +639,9 @@ const downloadBody = `
 <section class="page-hero"><div class="wrap">
   <span class="eyebrow">Loadhold ${VERSION} · free</span>
   <h1>Download Loadhold free.</h1>
-  <p class="lede">Completely free and open source under GPLv3. No account, no trial, no key, no 100-copy limit. Use the signed DMG or build it yourself.</p>
+  <p class="lede">Completely free and open source under GPLv3. No account, no trial, no key. Use the signed DMG or build it yourself.</p>
   <div class="hero-cta" style="margin-top:24px"><a class="btn" href="/assets/download/Loadhold-1.0.dmg" download>${icon("arrow", 16)} Download Loadhold ${VERSION}.dmg</a><a class="btn secondary" href="/demo.html">Watch the tour first</a></div>
+  <p class="fine" style="margin-top:14px">Prefer a 21-second look? <a class="underlined" href="/assets/video/loadhold-promo.mp4">Watch the promo</a>.</p>
 </div></section>
 <section class="section tight"><div class="wrap">
   <div class="win-grid">
@@ -647,6 +651,7 @@ const downloadBody = `
     <div class="win-card"><h3>Headless checks</h3><ul><li><code>Loadhold --selftest</code> — real readers, pass/fail</li><li><code>Loadhold --guard</code> — agent health + project ledger</li><li><code>Loadhold --ask "…"</code> — on-device answer</li><li><code>Loadhold --json</code> — full snapshot</li></ul></div>
   </div>
   <div class="callout" style="margin-top:22px"><strong>Free, not a trial.</strong> There is no time limit, no license key and no paid tier. Loadhold is GPLv3; the signed build is a convenience. If you change it and share it, share the source too.</div>
+  <p class="fine" style="margin-top:14px">The only ask: <a class="underlined" href="${REPO}">star the repository</a>. Features go in as <a class="underlined" href="${NEW_PR}">pull requests</a>.</p>
 </div></section>
 <section class="final-cta"><div class="wrap reveal"><h2>Run an agent. Watch Loadhold.</h2><p>If it catches something useful — or misses something — tell us. Real machines are how the thresholds get real.</p><div class="hero-cta"><a class="btn" href="mailto:business@arwaalabs.com?subject=Loadhold%20feedback">Send feedback</a><a class="btn secondary" href="/source.html">Build from source</a></div></div></section>`;
 
@@ -680,7 +685,7 @@ const privacyBody = `
 /* ---------------- Source ---------------- */
 
 const sourceBody = `
-<section class="page-hero"><div class="wrap"><span class="eyebrow">Source / GPLv3</span><h1>Read it before you run it.</h1><p class="lede">Loadhold is free software under GNU GPLv3. The SwiftUI app, the telemetry readers and the Rust token accelerator are open. Build it yourself or use a signed build while everyone last.</p><div class="hero-cta" style="margin-top:24px"><a class="btn" href="https://github.com/AUQIB92/loadhold">View the repository</a><a class="btn secondary" href="/LICENSE.txt">Read the GPLv3</a></div></div></section>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">Source / GPLv3</span><h1>Read it before you run it.</h1><p class="lede">Loadhold is free software under GNU GPLv3. The SwiftUI app, the telemetry readers and the Rust token accelerator are open. Build it yourself or download the signed build.</p><div class="hero-cta" style="margin-top:24px"><a class="btn" href="${REPO}">★ Star the repository</a><a class="btn secondary" href="${NEW_PR}">Open a pull request</a><a class="btn secondary" href="/LICENSE.txt">Read the GPLv3</a></div></div></section>
 <section class="section tight"><div class="wrap prose">
   <h2>Build from source</h2>
   <p>Requires macOS 26+ on Apple silicon and the Swift 6 command-line tools. Rust is optional; the Swift parser is the fallback.</p>
@@ -706,7 +711,7 @@ function write(file, content) {
 
 write("index.html", home);
 write("demo.html", layout({ title: "Loadhold demo — the agent guard in 54 seconds", description: "Watch a runaway coding-agent session get detected, paused and priced in Loadhold's 54-second product tour.", path: "/demo.html", active: "Demo", body: demoBody }));
-write("download.html", layout({ title: "Request Loadhold — completely free", description: "Loadhold is completely free users. Email business@arwaalabs.com and we will send the macOS app to that address.", path: "/download.html", body: downloadBody }));
+write("download.html", layout({ title: "Download Loadhold — free and open source", description: "Download Loadhold for macOS 26+ on Apple silicon. Completely free, GPLv3, no account and no license server.", path: "/download.html", body: downloadBody }));
 write("privacy.html", layout({ title: "Loadhold privacy — local only, no analytics", description: "What Loadhold reads, stores and never sends. No account, no analytics, no cloud.", path: "/privacy.html", body: privacyBody }));
 write("source.html", layout({ title: "Loadhold source — GPLv3 free software", description: "Read and build Loadhold under GNU GPLv3.", path: "/source.html", body: sourceBody }));
 for (const c of comparisons) write(`vs/${c.slug}.html`, comparePage(c));

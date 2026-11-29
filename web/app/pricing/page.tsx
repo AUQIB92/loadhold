@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PricingLadder from "@/components/PricingLadder";
 import Reveal from "@/components/Reveal";
-import { CONTACT, DMG, DOWNLOAD_LABEL, VERSION } from "@/lib/site";
+import { DMG, DOWNLOAD_LABEL, NEW_PR_URL, STAR_URL, VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Free — no price, no subscription",
@@ -97,11 +97,17 @@ export default function PricingPage() {
               useful, use it; if you change it, share the change under the same
               license.
             </p>
-            <h2>What it costs us</h2>
+            <h2>The only ask</h2>
             <p>
-              Nothing you owe. The app has no server bill, no account system and
-              no telemetry. If you want to support the work, send a note to{" "}
-              <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+              Star the repository on{" "}
+              <a href={STAR_URL} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+              . That is the whole support model. Feature requests go in as{" "}
+              <a href={NEW_PR_URL} target="_blank" rel="noreferrer">
+                pull requests
+              </a>
+              , not issues or email.
             </p>
             <h2>Source</h2>
             <p>
@@ -118,9 +124,9 @@ export default function PricingPage() {
             <a className="btn" href={DMG} download>
               {DOWNLOAD_LABEL} <span className="arrow">→</span>
             </a>
-            <Link className="btn ghost" href="/source">
-              Build from source
-            </Link>
+            <a className="btn ghost" href={STAR_URL} target="_blank" rel="noreferrer">
+              ★ Star on GitHub
+            </a>
           </div>
         </div>
       </section>

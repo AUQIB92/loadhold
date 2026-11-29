@@ -15,7 +15,10 @@ A ship's hold carries the cargo. *Loadhold* is the instrument that tells you wha
   <img alt="Apple silicon" src="https://img.shields.io/badge/Apple%20silicon-arm64-0A84FF">
   <img alt="No network" src="https://img.shields.io/badge/telemetry-none-2FA83A">
   <img alt="GPLv3" src="https://img.shields.io/badge/license-GPLv3-2FA83A">
+  <a href="https://github.com/AUQIB92/loadhold"><img alt="Star Loadhold on GitHub" src="https://img.shields.io/github/stars/AUQIB92/loadhold?style=social"></a>
 </p>
+
+<p align="center"><strong>Star the repo is the only ask.</strong> Features go in as pull requests.</p>
 
 ---
 
@@ -51,6 +54,10 @@ Mac monitors answer **how busy** the machine is. Very few answer **why**, **what
 12. **A local savings counter.** The menu-bar popover shows cache alerts and orphan RAM reclaimed, so the value is measured in work avoided, not a dashboard impression.
 
 ---
+
+## Promo
+
+A **21-second promo** is at `dist/Loadhold-promo.mp4` and is served at `/video/loadhold-promo.mp4` on the site.
 
 ## Screens
 
