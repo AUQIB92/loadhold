@@ -111,7 +111,7 @@ cd Loadhold
 open build/Loadhold.app
 ```
 
-`build.sh` builds the release binary, creates `Loadhold.app`, renders the icon, bundles the optional Rust helper, and ad-hoc signs the bundle. Build products land in `Loadhold/build/`. `package.sh` additionally writes the DMG and ZIP into `dist/`. The DMG is not linked publicly during the free launch; it is attached to the reply from business@arwaalabs.com.
+`build.sh` builds the release binary, creates `Loadhold.app`, renders the icon, bundles the optional Rust helper, and ad-hoc signs the bundle. Build products land in `Loadhold/build/`. `package.sh` additionally writes the DMG and ZIP into `dist/`. The DMG is published to the repository's GitHub Releases and linked from `/download`.
 
 The Rust helper (`rust/loadhold-tokens`) scans the large Claude/Codex JSONL logs for today's tokens; the app calls it when present and falls back to Swift otherwise. It is the one heavy job where Rust earns its place: streaming tens of megabytes of JSONL, off the UI path.
 

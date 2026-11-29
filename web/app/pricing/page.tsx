@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PricingLadder from "@/components/PricingLadder";
 import Reveal from "@/components/Reveal";
-import { DMG, DOWNLOAD_LABEL, NEW_PR_URL, STAR_URL, VERSION } from "@/lib/site";
+import { DMG, DOWNLOAD_LABEL, ISSUES_URL, NEW_PR_URL, STAR_URL, VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Free — no price, no subscription",
@@ -107,7 +107,11 @@ export default function PricingPage() {
               <a href={NEW_PR_URL} target="_blank" rel="noreferrer">
                 pull requests
               </a>
-              , not issues or email.
+              ; bugs go in{" "}
+              <a href={ISSUES_URL} target="_blank" rel="noreferrer">
+                issues
+              </a>
+              .
             </p>
             <h2>Source</h2>
             <p>

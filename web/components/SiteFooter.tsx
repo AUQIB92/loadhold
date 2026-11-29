@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT, PR_URL, STAR_URL } from "@/lib/site";
+import { ISSUES_URL, PR_URL, STAR_URL } from "@/lib/site";
 import DownloadCounter from "@/components/DownloadCounter";
 
 export default function SiteFooter() {
@@ -44,11 +44,10 @@ export default function SiteFooter() {
             <Link href="/about">About Loadhold</Link>
             <Link href="/changelog">Changelog</Link>
             <Link href="/benchmark">Benchmark</Link>
-            <a href={`mailto:${CONTACT}`}>Contact</a>
+            <a href={ISSUES_URL} target="_blank" rel="noreferrer">Report an issue</a>
             <Link href="/privacy">Privacy</Link>
             <Link href="/pricing#license">The offer</Link>
             <Link href="/source">Open source</Link>
-            <a href={`mailto:${CONTACT}?subject=Loadhold%20press`}>Press</a>
           </div>
         </div>
         <div className="footer-bottom">

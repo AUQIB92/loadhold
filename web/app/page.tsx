@@ -9,7 +9,7 @@ import Simulator from "@/components/Simulator";
 import GuardConsole from "@/components/GuardConsole";
 import GuardrailGrid from "@/components/GuardrailGrid";
 import DownloadCounter from "@/components/DownloadCounter";
-import { NEW_PR_URL, STAR_URL } from "@/lib/site";
+import { ISSUES_URL, NEW_PR_URL, REPO_URL, STAR_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -628,17 +628,15 @@ export default function Home() {
                 laptop.
               </p>
               <div className="about-wordmark">
-                Arwaa<span>Labs</span>
+                Load<span>hold</span>
               </div>
               <div className="about-links">
-                <Link href="/about">About the studio</Link>
-                <a href="mailto:business@arwaalabs.com">business@arwaalabs.com</a>
-                <a
-                  href="https://arwaalabs.com"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  arwaalabs.com
+                <Link href="/about">About Loadhold</Link>
+                <a href={REPO_URL} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+                <a href={ISSUES_URL} target="_blank" rel="noreferrer">
+                  Issues
                 </a>
               </div>
             </Reveal>

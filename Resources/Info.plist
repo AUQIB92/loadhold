@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleExecutable</key><string>Loadhold</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundleIdentifier</key><string>com.arwaalabs.loadhold</string>
+    <key>CFBundleIdentifier</key><string>io.github.auqib92.loadhold</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundleName</key><string>Loadhold</string>
     <key>CFBundleDisplayName</key><string>Loadhold</string>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import { CONTACT, NEW_PR_URL, STAR_URL } from "@/lib/site";
+import { ISSUES_URL, NEW_PR_URL, STAR_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Loadhold",
@@ -58,7 +58,7 @@ export default function AboutPage() {
               Load<span>hold</span>
             </div>
             <div className="about-links">
-              <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+              <a href={ISSUES_URL} target="_blank" rel="noreferrer">Report an issue</a>
               <Link href="/source">Source</Link>
               <a href={STAR_URL} target="_blank" rel="noreferrer">★ Star</a>
               <a href={NEW_PR_URL} target="_blank" rel="noreferrer">Pull requests</a>

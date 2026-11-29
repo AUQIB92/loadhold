@@ -145,8 +145,6 @@ final class LicenseManager: ObservableObject {
     /// Open source: the app is unlocked and GPLv3. Set this to false only if a
     /// paid signed-build flow returns; the source license does not change.
     static let freeLaunch = true
-    static let requestEmail = "business@arwaalabs.com"
-    static let requestURL = URL(string: "mailto:\(requestEmail)?subject=Loadhold%20support")!
     static let repositoryURL = URL(string: "https://github.com/AUQIB92/loadhold")!
     static let pullRequestsURL = URL(string: "https://github.com/AUQIB92/loadhold/pulls")!
     static let newPullRequestURL = URL(string: "https://github.com/AUQIB92/loadhold/compare")!

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import { CLUB_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "The 30 GB Club — post your worst agent session",
@@ -32,7 +33,9 @@ export default function ClubPage() {
           <div className="hero-actions" style={{ marginTop: 26 }}>
             <a
               className="btn"
-              href="mailto:business@arwaalabs.com?subject=30GB%20Club%20submission"
+              href={CLUB_URL}
+              target="_blank"
+              rel="noreferrer"
             >
               Submit an autopsy <span className="arrow">→</span>
             </a>
@@ -113,9 +116,13 @@ export default function ClubPage() {
           <h2>How to submit</h2>
           <p>
             Press <strong>⇧⌘R</strong> in Loadhold to copy and save a session
-            receipt. Redact the project name, then email the PNG with one
-            paragraph: what you were running, what went wrong, and what you did
-            next. If you held the session, say what happened after the hold.
+            receipt. Redact the project name, then{" "}
+            <a href={CLUB_URL} target="_blank" rel="noreferrer">
+              open a submission
+            </a>{" "}
+            and attach the PNG with one paragraph: what you were running, what
+            went wrong, and what you did next. If you held the session, say what
+            happened after the hold.
           </p>
           <p>
             We publish one autopsy a week. We will ask before we publish anything.
@@ -130,7 +137,9 @@ export default function ClubPage() {
           <div className="hero-actions" style={{ marginTop: 24 }}>
             <a
               className="btn"
-              href="mailto:business@arwaalabs.com?subject=30GB%20Club%20submission"
+              href={CLUB_URL}
+              target="_blank"
+              rel="noreferrer"
             >
               Submit an autopsy <span className="arrow">→</span>
             </a>

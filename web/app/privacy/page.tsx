@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTACT } from "@/lib/site";
+import { ISSUES_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy — local only, no analytics",
@@ -79,8 +79,8 @@ export default function PrivacyPage() {
           <p>
             This site is static and server-rendered by Next.js. No fonts, scripts
             or images come from third parties. No analytics, no cookies, no
-            fingerprinting. No storage is used by this site. The app is sent by
-            email after a request; this site does not host the DMG.
+            fingerprinting. No storage is used by this site. The DMG is served
+            from GitHub Releases; this site only counts the download click.
           </p>
 
           <h2>Future features</h2>
@@ -92,8 +92,8 @@ export default function PrivacyPage() {
 
           <p className="fine">
             Last updated November 2026. Questions:{" "}
-            <a className="underlined" href={`mailto:${CONTACT}`}>
-              {CONTACT}
+            <a className="underlined" href={ISSUES_URL} target="_blank" rel="noreferrer">
+              open an issue on GitHub
             </a>
             .
           </p>

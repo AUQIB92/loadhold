@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import Reveal from "@/components/Reveal";
 import DownloadCounter from "@/components/DownloadCounter";
-import { CONTACT, DMG, DOWNLOAD_LABEL, NEW_PR_URL, STAR_URL, VERSION } from "@/lib/site";
+import { DMG, DOWNLOAD_LABEL, FEEDBACK_URL, NEW_PR_URL, STAR_URL, VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Download Loadhold — free for everyone",
@@ -128,10 +128,7 @@ export default function DownloadPage() {
           </p>
         </div>
         <div className="shell hero-actions" style={{ marginTop: 24 }}>
-          <a
-            className="btn"
-            href={`mailto:${CONTACT}?subject=Loadhold%20feedback`}
-          >
+          <a className="btn" href={FEEDBACK_URL} target="_blank" rel="noreferrer">
             Send feedback <span className="arrow">→</span>
           </a>
           <Link className="btn ghost" href="/pricing">

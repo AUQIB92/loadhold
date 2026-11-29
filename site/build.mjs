@@ -94,7 +94,7 @@ function footer() {
       </div>
       <div class="footer-col"><h4>Product</h4><a href="/#features">Guardrails</a><a href="/demo.html">Demo</a><a href="/#pricing">Pricing</a><a href="/download.html">Download</a></div>
       <div class="footer-col"><h4>Compare</h4><a href="/vs/vitals.html">vs Vitals</a><a href="/vs/istat-menus.html">vs iStat Menus</a><a href="/vs/stats.html">vs Stats</a><a href="/vs/activity-monitor.html">vs Activity Monitor</a><a href="/vs/macstats-lume.html">vs MacStats &amp; Lume</a></div>
-      <div class="footer-col"><h4>More</h4><a href="/privacy.html">Privacy</a><a href="/source.html">Source (GPLv3)</a><a href="${REPO}">★ Star on GitHub</a><a href="${PRS}">Pull requests</a><a href="mailto:business@arwaalabs.com">Contact</a><a href="/download.html">Download</a></div>
+      <div class="footer-col"><h4>More</h4><a href="/privacy.html">Privacy</a><a href="/source.html">Source (GPLv3)</a><a href="${REPO}">★ Star on GitHub</a><a href="${PRS}">Pull requests</a><a href="${REPO}/issues">Contact</a><a href="/download.html">Download</a></div>
     </div>
     <div class="footer-bottom">
       <span>© 2026 Loadhold. Independent project. Not affiliated with Vitals, Fore Studio, Apple, Anthropic or OpenAI.</span>
@@ -653,7 +653,7 @@ const downloadBody = `
   <div class="callout" style="margin-top:22px"><strong>Free, not a trial.</strong> There is no time limit, no license key and no paid tier. Loadhold is GPLv3; the signed build is a convenience. If you change it and share it, share the source too.</div>
   <p class="fine" style="margin-top:14px">The only ask: <a class="underlined" href="${REPO}">star the repository</a>. Features go in as <a class="underlined" href="${NEW_PR}">pull requests</a>.</p>
 </div></section>
-<section class="final-cta"><div class="wrap reveal"><h2>Run an agent. Watch Loadhold.</h2><p>If it catches something useful — or misses something — tell us. Real machines are how the thresholds get real.</p><div class="hero-cta"><a class="btn" href="mailto:business@arwaalabs.com?subject=Loadhold%20feedback">Send feedback</a><a class="btn secondary" href="/source.html">Build from source</a></div></div></section>`;
+<section class="final-cta"><div class="wrap reveal"><h2>Run an agent. Watch Loadhold.</h2><p>If it catches something useful — or misses something — tell us. Real machines are how the thresholds get real.</p><div class="hero-cta"><a class="btn" href="${REPO}/issues/new?title=Loadhold%20feedback">Send feedback</a><a class="btn secondary" href="/source.html">Build from source</a></div></div></section>`;
 
 /* ---------------- Privacy ---------------- */
 
@@ -678,7 +678,7 @@ const privacyBody = `
   <p>This site is static HTML, CSS and JavaScript. No fonts, scripts or images come from third parties. No analytics, no cookies, no fingerprinting. The only storage is a local theme preference.</p>
   <h2>Future features</h2>
   <p>A per-app network helper and fan control would require additional permissions. They will be opt-in, documented, and shipped with a separate signed helper. They are not in this build.</p>
-  <p class="fine">Last updated November 2026. Questions: <a class="underlined" href="mailto:business@arwaalabs.com">business@arwaalabs.com</a>.</p>
+  <p class="fine">Last updated November 2026. Questions: <a class="underlined" href="${REPO}/issues">GitHub Issues</a>.</p>
 </div></section>`;
 
 
