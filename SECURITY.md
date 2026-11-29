@@ -7,7 +7,8 @@ serious.
 
 ## Reporting
 
-Email **business@arwaalabs.com** with:
+Open a private security advisory at
+**https://github.com/AUQIB92/loadhold/security/advisories/new** with:
 
 - the Loadhold version and macOS version;
 - the smallest reproduction you can share;
