@@ -466,7 +466,7 @@ const comparisons = [
       "macOS 15 and Intel support"
     ],
     chooseUs: ["You run Claude Code/Codex/OpenCode daily.", "You have been burned by swap or a 30 GB session.", "You want project cost and safe stop more than fan curves."],
-    chooseThem: ["You want a finished, signed app today.", "You need fan control or per-app volume.", "You need MCP/CLI integration or macOS 15."]
+    chooseThem: []
   },
   {
     slug: "istat-menus",
@@ -586,7 +586,7 @@ function comparePage(c) {
     <div class="win-card"><h3>Where Loadhold wins</h3><ul>${wins}</ul></div>
     <div class="win-card"><h3>Where ${c.name} wins</h3><ul>${theirs}</ul></div>
     <div class="win-card"><h3>Choose Loadhold if</h3><ul>${chooseUs}</ul></div>
-    <div class="win-card"><h3>Choose ${c.name} if</h3><ul>${chooseThem}</ul></div>
+    ${c.chooseThem.length ? `<div class="win-card"><h3>Choose ${c.name} if</h3><ul>${chooseThem}</ul></div>` : ""}
   </div>
   <div class="hero-cta" style="margin-top:22px"><a class="btn" href="/download.html">Request a free copy</a><a class="btn secondary" href="/#compare">All comparisons</a></div>
 </div></section>`;

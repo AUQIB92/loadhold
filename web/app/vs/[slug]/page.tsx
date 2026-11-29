@@ -96,14 +96,16 @@ export default async function ComparisonPage({ params }: PageProps) {
                 ))}
               </ul>
             </div>
-            <div className="info">
-              <h3>Choose {comparison.name} if</h3>
-              <ul>
-                {comparison.chooseThem.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+            {comparison.chooseThem.length > 0 ? (
+              <div className="info">
+                <h3>Choose {comparison.name} if</h3>
+                <ul>
+                  {comparison.chooseThem.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
 
           <div className="hero-actions" style={{ marginTop: 30 }}>

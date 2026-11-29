@@ -62,7 +62,7 @@ export const comparisons: Comparison[] = [
       "macOS 15 and Intel support"
     ],
     chooseUs: ["You run Claude Code/Codex/OpenCode daily.", "You have been burned by swap or a 30 GB session.", "You want project cost and safe stop more than fan curves."],
-    chooseThem: ["You want a finished, signed app today.", "You need fan control or per-app volume.", "You need MCP/CLI integration or macOS 15."]
+    chooseThem: []
   },
   {
     slug: "istat-menus",
