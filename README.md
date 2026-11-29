@@ -122,6 +122,15 @@ release. The source is GPLv3.
 
 The build is ad-hoc signed, so macOS may ask you to right-click → **Open** the first time.
 
+### Download tracking
+
+The site routes the Download button through `/api/download`, a Netlify Function
+that records a timestamp, country, referrer and user agent (no IP), then
+redirects to the DMG. The last 200 events and the total are available at
+`/api/downloads?key=YOUR_KEY`. Set `DOWNLOAD_STATS_KEY` in Netlify to a long
+random value; without it the stats endpoint returns 404. The DMG remains
+directly available at `/download/Loadhold-1.0.dmg` as a fallback.
+
 ### License and download
 
 Loadhold is **free software under GNU GPLv3** — see [`LICENSE`](LICENSE). The source is at **[github.com/AUQIB92/loadhold](https://github.com/AUQIB92/loadhold)**. You can read it, build it, change it and share it; if you distribute a modified build, it must stay under GPLv3.

@@ -1,12 +1,15 @@
 # Netlify deployment for the Loadhold product site.
 #
 # The repo root is the macOS app. The site is the Next.js app in web/,
-# exported to plain HTML (no Node runtime, no server functions).
+# exported to plain HTML; two Functions handle download tracking.
 
 [build]
   base = "web"
   command = "npm run build:static"
   publish = "out"
+
+[functions]
+  directory = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"

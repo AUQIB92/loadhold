@@ -3,7 +3,7 @@ export const SITE_URL =
 
 export const CONTACT = "business@arwaalabs.com";
 export const VERSION = "1.0";
-export const DMG = "/download/Loadhold-1.0.dmg";
+export const DMG = "/api/download";
 export const DOWNLOAD_LABEL = "Download Loadhold 1.0";
 export const REPO_URL = "https://github.com/AUQIB92/loadhold";
 export const STAR_URL = REPO_URL;

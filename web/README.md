@@ -56,8 +56,31 @@ is the macOS app and the site is this subdirectory:
 5. Deploy. Check `/`, `/pricing`, `/download`, `/vs/vitals`, `/sitemap.xml`,
    `/robots.txt` and the OG image.
 
-`next.config.ts` treats `NETLIFY=true` as a static export, so the build
-publishes plain HTML from `web/out/` and no Node runtime is required.
+`next.config.ts` treats `NETLIFY=true` as a static export, so the pages publish
+as plain HTML from `web/out/`. The two Functions in `netlify/functions` handle
+download tracking.
+
+## Download tracking
+
+Every `/api/download` click increments a Netlify Blobs counter and stores the
+last 200 events (timestamp, country, referrer, user agent; no IP). The download
+button points at `/api/download`, which records the event and redirects to
+`/download/Loadhold-1.0.dmg`.
+
+Set a private stats key in Netlify:
+
+```bash
+DOWNLOAD_STATS_KEY=choose-a-long-random-string
+```
+
+Then read the count and recent events at:
+
+```text
+https://loadhold.netlify.app/api/downloads?key=YOUR_KEY&limit=50
+```
+
+If the key is not set, `/api/downloads` returns 404. The DMG stays directly
+available at `/download/Loadhold-1.0.dmg` as a fallback.
 
 **Manual drag-and-drop:** run `npm run build:static` and drag the **contents**
 of `web/out/` (not the repo, not the `out` folder itself) into Netlify Drop.
