@@ -13,5 +13,4 @@ rust/loadhold-tokens/target/
 docs/
 site/.video/
 web/out/
-web/deploy/*.zip
 web/tsconfig.tsbuildinfo
