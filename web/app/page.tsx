@@ -8,6 +8,7 @@ import SessionTape from "@/components/SessionTape";
 import Simulator from "@/components/Simulator";
 import GuardConsole from "@/components/GuardConsole";
 import GuardrailGrid from "@/components/GuardrailGrid";
+import DownloadCounter from "@/components/DownloadCounter";
 import { NEW_PR_URL, STAR_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -90,6 +91,7 @@ export default function Home() {
                 <span>Apple silicon</span>
                 <span>3.3 MB</span>
                 <span>No account</span>
+                <DownloadCounter />
               </div>
             </div>
 

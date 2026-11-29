@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import Reveal from "@/components/Reveal";
+import DownloadCounter from "@/components/DownloadCounter";
 import { CONTACT, DMG, DOWNLOAD_LABEL, NEW_PR_URL, STAR_URL, VERSION } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -40,8 +41,8 @@ export default function DownloadPage() {
             </Link>
           </div>
           <p className="fine" style={{ marginTop: 14 }}>
-            Prefer a 21-second look?{" "}
-            <a href="/video/loadhold-promo.mp4">Watch the promo</a>.
+            <DownloadCounter /> · free for everyone ·{" "}
+            <a href="/video/loadhold-promo.mp4">21-second promo</a>.
           </p>
         </div>
       </section>

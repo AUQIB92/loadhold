@@ -79,7 +79,7 @@ Then read the count and recent events at:
 https://loadhold.netlify.app/api/downloads?key=YOUR_KEY&limit=50
 ```
 
-If the key is not set, `/api/downloads` returns 404. The DMG stays directly
+The public count is at `/api/download-count` and is shown on the website. If the key is not set, `/api/downloads` returns 404. The DMG stays directly
 available at `/download/Loadhold-1.0.dmg` as a fallback.
 
 **Manual drag-and-drop:** run `npm run build:static` and drag the **contents**

@@ -128,8 +128,9 @@ The site routes the Download button through `/api/download`, a Netlify Function
 that records a timestamp, country, referrer and user agent (no IP), then
 redirects to the DMG. The last 200 events and the total are available at
 `/api/downloads?key=YOUR_KEY`. Set `DOWNLOAD_STATS_KEY` in Netlify to a long
-random value; without it the stats endpoint returns 404. The DMG remains
-directly available at `/download/Loadhold-1.0.dmg` as a fallback.
+random value; without it the stats endpoint returns 404. The public count is at
+`/api/download-count` and is shown on the home, download and footer areas. The
+DMG remains directly available at `/download/Loadhold-1.0.dmg` as a fallback.
 
 ### License and download
 

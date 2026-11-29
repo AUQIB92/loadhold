@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONTACT, PR_URL, STAR_URL } from "@/lib/site";
+import DownloadCounter from "@/components/DownloadCounter";
 
 export default function SiteFooter() {
   return (
@@ -53,7 +54,7 @@ export default function SiteFooter() {
             © 2026 Loadhold contributors. Free software under GPLv3. Not
             affiliated with Vitals, Fore Studio, Apple, Anthropic or OpenAI.
           </span>
-          <span>No analytics, no cookies, no account.</span>
+          <span><DownloadCounter /> · no analytics, no cookies, no account.</span>
         </div>
       </div>
     </footer>
